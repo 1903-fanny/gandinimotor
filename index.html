@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Servis GTK — Bengkel Gandini Motor TSM SMKN 1 Jenangan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              600: '#1f3a5f',
+              700: '#162d4c',
+              800: '#102139',
+              900: '#0a1628'
+            },
+            auto: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    /* Sembunyikan scrollbar horizontal pada filter kategori */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Animasi masuk halus untuk toast & drawer */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-slide-up { animation: slideUp 0.24s ease-out forwards; }
+    .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
+    /* Hindari zoom otomatis di iOS saat fokus input */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden pb-28 lg:pb-12">
+
+  <!-- ==================== HEADER UTAMA ==================== -->
+  <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b border-navy-700/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <!-- Identitas Bengkel -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-auto-600 flex items-center justify-center shrink-0 shadow-md">
+          <!-- Ikon Kunci Pas SVG Inline -->
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerWorkshopName" class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight truncate">
+            Bengkel Gandini Motor
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">
+            TSM SMKN 1 Jenangan • Layanan Khusus GTK
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Mode Admin -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="sheetSyncBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Harga Live
+        </span>
+        <button id="btnOpenAdmin" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs sm:text-sm font-semibold border border-white/15">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span>Mode Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="bg-gradient-to-br from-navy-800 via-navy-700 to-navy-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-auto-600/90 text-[11px] font-bold uppercase tracking-wider mb-3">
+            <span>Teaching Factory TSM</span>
+            <span class="opacity-60">•</span>
+            <span>Standar Harga Resmi</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold leading-tight">
+            Booking Servis &amp; Estimasi Harga Real-Time
+          </h2>
+          <p class="mt-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Formulir pemesanan servis, cuci kendaraan, oli, dan sparepart resmi khusus Guru &amp; Tenaga Kependidikan (GTK) SMKN 1 Jenangan Ponorogo.
+          </p>
+          <p id="heroAddress" class="mt-2 text-[11px] sm:text-xs text-slate-300 flex items-start gap-1.5">
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-auto-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Jl. Niken Gandini No. 98, Setono, Kec. Jenangan, Kab. Ponorogo, Jawa Timur 63492</span>
+          </p>
+        </div>
+
+        <!-- Ringkasan Cepat Katalog -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl px-3 py-2.5 text-center">
+            <div id="statTotalItems" class="text-lg sm:text-2xl font-extrabold text-white">100</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-300 font-medium">Item Resmi</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl px-3 py-2.5 text-center">
+            <div class="text-lg sm:text-2xl font-extrabold text-amber-300">8</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-300 font-medium">Kategori</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl px-3 py-2.5 text-center">
+            <div class="text-lg sm:text-2xl font-extrabold text-emerald-300">WA</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-300 font-medium">Konfirmasi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Banner status sinkronisasi jika error / aktif -->
+    <div id="syncNoticeBanner" class="hidden mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm border flex items-center justify-between gap-3"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- KOLOM KIRI: FORMULIR & KATALOG -->
+      <div class="lg:col-span-8 space-y-6 min-w-0">
+
+        <!-- BAGIAN 1: DATA DIRI GTK -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-navy-900">Data Diri GTK</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500">Identitas pemesan untuk pencatatan Work Order &amp; konfirmasi jadwal.</p>
+            </div>
+          </div>
+          <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="inputNama" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nama Lengkap GTK <span class="text-auto-600">*</span>
+              </label>
+              <input id="inputNama" type="text" placeholder="Contoh: Drs. Ahmad Subagyo, M.Pd."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="inputStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Status GTK <span class="text-auto-600">*</span>
+              </label>
+              <select id="inputStatus"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm bg-white transition">
+                <option value="Guru">Guru</option>
+                <option value="Tenaga Kependidikan (TU / Staf)">Tenaga Kependidikan (TU / Staf)</option>
+                <option value="Karyawan / Keamanan / Kebersihan">Karyawan / Keamanan / Kebersihan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputUnit" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Unit Kerja / Mata Pelajaran <span class="text-auto-600">*</span>
+              </label>
+              <input id="inputUnit" type="text" placeholder="Contoh: Produktif TSM / Staf TU"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="inputWa" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nomor HP / WhatsApp Aktif <span class="text-auto-600">*</span>
+              </label>
+              <input id="inputWa" type="tel" inputmode="tel" placeholder="Contoh: 081234567890"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition" />
+              <p class="mt-1 text-[11px] text-slate-500">Admin/Service Advisor akan menghubungi nomor ini saat konfirmasi antrean &amp; biaya final.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 2: DATA KENDARAAN & JADWAL -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-navy-900">Data Kendaraan &amp; Jadwal Servis</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500">Mendukung sepeda motor (Matic/Bebek/Sport) dan layanan Cuci Mobil.</p>
+            </div>
+          </div>
+          <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inputNopol" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nomor Polisi <span class="text-auto-600">*</span>
+              </label>
+              <input id="inputNopol" type="text" placeholder="Contoh: AE 1234 XX"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm uppercase transition" />
+            </div>
+            <div>
+              <label for="inputJenis" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Jenis Kendaraan <span class="text-auto-600">*</span>
+              </label>
+              <select id="inputJenis"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm bg-white transition">
+                <option value="Matic (AT)">Motor Matic (AT)</option>
+                <option value="Bebek (Cub)">Motor Bebek (Cub)</option>
+                <option value="Sport / Kopling">Motor Sport / Kopling</option>
+                <option value="Mobil">Mobil (Khusus Cuci Mobil)</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputMerek" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Merek Kendaraan <span class="text-auto-600">*</span>
+              </label>
+              <select id="inputMerek"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm bg-white transition">
+                <option value="Honda">Honda</option>
+                <option value="Yamaha">Yamaha</option>
+                <option value="Suzuki">Suzuki</option>
+                <option value="Kawasaki">Kawasaki</option>
+                <option value="Toyota">Toyota</option>
+                <option value="Daihatsu">Daihatsu</option>
+                <option value="Mitsubishi">Mitsubishi</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputTipe" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Tipe / Model &amp; Tahun <span class="text-auto-600">*</span>
+              </label>
+              <input id="inputTipe" type="text" placeholder="Contoh: Vario 125 / 2021"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="inputKm" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Odometer / KM <span class="text-slate-400 font-normal">(opsional)</span>
+              </label>
+              <input id="inputKm" type="text" inputmode="numeric" placeholder="Contoh: 24500"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Rencana Tanggal Servis <span class="text-auto-600">*</span>
+              </label>
+              <input id="inputTanggal" type="date"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm bg-white transition" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="inputSesi" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Sesi Penyerahan Kendaraan <span class="text-auto-600">*</span>
+              </label>
+              <select id="inputSesi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm bg-white transition"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="inputKeluhan" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Keluhan Utama / Permintaan Awal <span class="text-auto-600">*</span>
+              </label>
+              <textarea id="inputKeluhan" rows="2" placeholder="Contoh: Servis rutin, tarikan awal terasa berat, rem belakang bunyi..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition resize-y"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 3: KATALOG JASA, OLI & SPAREPART -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-navy-900">Pilih Jasa Servis, Oli &amp; Sparepart</h3>
+                <p class="text-[11px] sm:text-xs text-slate-500">Klik tombol <b>+ Tambah</b> dan atur jumlah sesuai kebutuhan.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <button id="btnExpandAll" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium transition">
+                Buka Semua
+              </button>
+              <button id="btnCollapseAll" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium transition">
+                Tutup Semua
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6 space-y-4">
+            <!-- Pencarian -->
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+              </svg>
+              <input id="inputSearch" type="text" placeholder="Cari layanan atau sparepart (mis. Matic, MPX2, KPP, Vario 160, Fuse)..."
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition" />
+              <button id="btnClearSearch" type="button" title="Bersihkan pencarian"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                ✕
+              </button>
+            </div>
+
+            <!-- Filter Kategori Pills -->
+            <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1"></div>
+
+            <!-- Peringatan anti-dobel otomatis -->
+            <div id="duplicateWarning" class="hidden rounded-xl bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2.5 text-xs flex items-start gap-2">
+              <span class="shrink-0 mt-0.5">⚠️</span>
+              <div id="duplicateWarningText"></div>
+            </div>
+
+            <!-- Container Accordion Katalog -->
+            <div id="catalogContainer" class="space-y-3"></div>
+
+            <!-- Request Sparepart / Jasa di Luar Daftar -->
+            <div class="mt-6 pt-5 border-t border-slate-200">
+              <h4 class="text-xs sm:text-sm font-bold text-navy-900 mb-1">Request Khusus di Luar Daftar</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mb-3">
+                Tidak menemukan part atau jasa yang dicari? Tambahkan di sini — harga akan dikonfirmasi setelah pengecekan mekanik.
+              </p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="inputCustomName" type="text" placeholder="Contoh: Ganti rantai keteng / cek klakson"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm" />
+                <input id="inputCustomQty" type="number" min="1" value="1"
+                  class="w-full sm:w-20 px-3 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 outline-none text-sm text-center" />
+                <button id="btnAddCustom" type="button"
+                  class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 active:scale-95 text-white text-sm font-semibold transition shrink-0">
+                  + Tambah
+                </button>
+              </div>
+              <div id="customItemsList" class="mt-3 space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 4: SAFETY CHECK & CATATAN TAMBAHAN -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-navy-900">Safety Check Awal &amp; Catatan Tambahan</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500">Centang komponen yang ingin diprioritaskan pada pemeriksaan keselamatan (opsional).</p>
+            </div>
+          </div>
+          <div class="p-4 sm:p-6 space-y-4">
+            <div id="safetyCheckGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div>
+              <label for="inputCatatan" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Catatan Khusus <span class="text-slate-400 font-normal">(opsional)</span>
+              </label>
+              <textarea id="inputCatatan" rows="2" placeholder="Misal: Mohon konfirmasi WA sebelum ganti part, motor diambil jam 14.00 WIB..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-sm transition resize-y"></textarea>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- KOLOM KANAN: RINGKASAN ESTIMASI STICKY (DESKTOP) -->
+      <aside class="hidden lg:block lg:col-span-4 sticky top-24">
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">Estimasi Biaya Servis</h3>
+              <p class="text-[11px] text-slate-300">Perhitungan real-time otomatis</p>
+            </div>
+            <span id="desktopItemCount" class="px-2.5 py-1 rounded-full bg-auto-600 text-xs font-bold">0 item</span>
+          </div>
+          <div id="desktopSummaryBody" class="p-5"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 text-center text-xs text-slate-500 space-y-2">
+    <p id="footerInfo" class="font-medium text-slate-600">
+      Bengkel Gandini Motor — TSM SMKN 1 Jenangan Ponorogo • Telp (0352) 481236
+    </p>
+    <p class="text-[11px]">
+      Harga di atas adalah estimasi awal sesuai Daftar Standar Harga Resmi. Biaya final dikonfirmasi setelah pengecekan mekanik.
+    </p>
+    <div class="pt-1 flex flex-wrap justify-center gap-3">
+      <button id="btnFooterAdmin" type="button" class="text-navy-700 hover:underline font-semibold">Panel Admin</button>
+      <span class="text-slate-300">•</span>
+      <button id="btnRefreshSheet" type="button" class="text-slate-600 hover:text-navy-700 hover:underline">Muat Ulang Harga</button>
+    </div>
+  </footer>
+
+  <!-- ==================== STICKY BOTTOM BAR (MOBILE / TABLET) ==================== -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(10,22,40,0.12)] px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <button id="btnOpenMobileDrawer" type="button" class="text-left min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-slate-500">Estimasi Awal</span>
+          <span id="mobileItemBadge" class="px-1.5 py-0.5 rounded-md bg-navy-100 text-navy-800 text-[10px] font-bold">0 item</span>
+          <span class="text-[10px] text-navy-600 underline">Rincian</span>
+        </div>
+        <div id="mobileTotalText" class="text-base font-extrabold text-navy-900 truncate">Rp 0</div>
+      </button>
+      <button type="button" data-action="submit"
+        class="px-4 py-2.5 rounded-xl bg-auto-600 hover:bg-auto-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md transition shrink-0 inline-flex items-center gap-1.5">
+        <span>Kirim WA</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER RINGKASAN (MOBILE) ==================== -->
+  <div id="mobileDrawer" class="hidden fixed inset-0 z-50 lg:hidden">
+    <div id="mobileDrawerBackdrop" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl max-h-[85vh] flex flex-col animate-slide-up shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-navy-900">Rincian Estimasi Biaya</h3>
+          <p class="text-[11px] text-slate-500">Periksa pilihan sebelum dikirim ke WhatsApp admin.</p>
+        </div>
+        <button id="btnCloseMobileDrawer" type="button"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="mobileDrawerBody" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU WHATSAPP ==================== -->
+  <div id="waModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/65 backdrop-blur-[2px]" data-close-modal="waModal"></div>
+    <div class="relative bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl animate-fade-in overflow-hidden">
+      <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold">Pratinjau Pesan WhatsApp</h3>
+          <p class="text-[11px] text-emerald-100">Kode Booking: <span id="waBookingCode" class="font-bold">-</span></p>
+          <p id="waSheetStatus" class="hidden text-[11px] font-medium text-emerald-100 mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="waModal"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold shrink-0">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-3">
+        <p class="text-xs text-slate-600">
+          Booking tersimpan di riwayat perangkat ini. Klik <b>Buka WhatsApp</b> untuk mengirim rincian ke admin bengkel, atau <b>Salin Pesan</b> jika ingin mengirim manual.
+        </p>
+        <pre id="waPreviewText" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-800 whitespace-pre-wrap font-sans leading-relaxed max-h-72 overflow-y-auto"></pre>
+      </div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row gap-2">
+        <button id="btnCopyWaText" type="button"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
+          Salin Pesan
+        </button>
+        <a id="btnLaunchWa" href="#" target="_blank" rel="noopener noreferrer"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold text-center shadow-md transition">
+          Buka WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LOGIN PIN ADMIN ==================== -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/65 backdrop-blur-[2px]" data-close-modal="adminPinModal"></div>
+    <div class="relative bg-white rounded-3xl w-full max-w-sm shadow-2xl animate-fade-in overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Masuk Mode Admin</h3>
+        <button type="button" data-close-modal="adminPinModal"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <form id="adminPinForm" class="p-5 space-y-4">
+        <p class="text-xs text-slate-600">
+          Masukkan PIN Admin untuk mengubah harga, menambah jasa/sparepart, mengunduh rekap pesanan, atau mengatur sinkronisasi. (PIN awal: <b>123456</b>)
+        </p>
+        <div>
+          <label for="inputAdminPin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN Admin</label>
+          <input id="inputAdminPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 focus:ring-2 focus:ring-navy-600/20 outline-none text-center tracking-widest text-base font-bold" />
+          <p id="adminPinError" class="hidden mt-1.5 text-xs text-auto-600 font-medium">PIN salah. Silakan coba lagi.</p>
+        </div>
+        <button type="submit"
+          class="w-full px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold transition">
+          Buka Panel Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PANEL ADMIN UTAMA ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-[2px]" data-close-modal="adminModal"></div>
+    <div class="relative bg-white rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl animate-fade-in overflow-hidden">
+      <!-- Header Panel Admin -->
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Panel Admin — Bengkel Gandini Motor</h3>
+          <p class="text-[11px] sm:text-xs text-slate-300">Kelola harga, item jasa/sparepart, rekap booking &amp; publikasi perubahan.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnAdminLogout" type="button"
+            class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Kunci</button>
+          <button type="button" data-close-modal="adminModal"
+            class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Admin -->
+      <div class="bg-slate-100 border-b border-slate-200 px-3 sm:px-5 pt-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-admin-tab="catalog"
+          class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Kelola Jasa &amp; Harga
+        </button>
+        <button type="button" data-admin-tab="settings"
+          class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Pengaturan Bengkel
+        </button>
+        <button type="button" data-admin-tab="history"
+          class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Riwayat Booking
+        </button>
+        <button type="button" data-admin-tab="sync"
+          class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Sinkron &amp; Sebarkan
+        </button>
+      </div>
+
+      <!-- Isi Tab Admin -->
+      <div id="adminTabContent" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH / EDIT ITEM ==================== -->
+  <div id="itemModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/65 backdrop-blur-[2px]" data-close-modal="itemModal"></div>
+    <div class="relative bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl animate-fade-in overflow-hidden">
+      <div class="bg-navy-800 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="itemModalTitle" class="text-base font-bold">Tambah Item Baru</h3>
+        <button type="button" data-close-modal="itemModal"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <form id="itemForm" class="p-5 overflow-y-auto space-y-4">
+        <input id="itemFormId" type="hidden" />
+        <div>
+          <label for="itemFormName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Jasa / Sparepart *</label>
+          <input id="itemFormName" type="text" required placeholder="Contoh: Ganti V-Belt Vario 125"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="itemFormCategory" class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <select id="itemFormCategory"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 outline-none text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="itemFormUnit" class="block text-xs font-semibold text-slate-700 mb-1">Satuan *</label>
+            <input id="itemFormUnit" type="text" required placeholder="Per Buah / Per Unit"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="itemFormPrice" class="block text-xs font-semibold text-slate-700 mb-1">Harga (Rp)</label>
+            <input id="itemFormPrice" type="number" min="0" step="50" placeholder="Contoh: 45000"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 outline-none text-sm" />
+          </div>
+          <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700">
+            <input id="itemFormCheck" type="checkbox" class="w-4 h-4 accent-auto-600 rounded" />
+            <span>Perlu Cek Mekanik</span>
+          </label>
+        </div>
+        <div>
+          <label for="itemFormDesc" class="block text-xs font-semibold text-slate-700 mb-1">
+            Rincian Pengerjaan / Keterangan <span class="text-slate-400 font-normal">(opsional, pisahkan dengan baris baru)</span>
+          </label>
+          <textarea id="itemFormDesc" rows="3" placeholder="Pengecekan CVT&#10;Throttle body&#10;Pengecekan filter udara"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy-600 outline-none text-sm resize-y"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input id="itemFormActive" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          <span>Aktif (tampilkan di formulir GTK)</span>
+        </label>
+        <div class="pt-2 flex gap-2">
+          <button type="button" data-close-modal="itemModal"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold">Simpan Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI KUSTOM (PENGGANTI confirm()) ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/65 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-3xl w-full max-w-sm shadow-2xl animate-fade-in p-5 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmTitle" class="text-base font-bold text-navy-900">Konfirmasi</h3>
+        <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="btnConfirmCancel" type="button"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+        <button id="btnConfirmOk" type="button"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-auto-600 hover:bg-auto-700 text-white text-sm font-bold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFIKASI ==================== -->
+  <div id="toastContainer" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== SCRIPT UTAMA ==================== -->
+  <script>
+    /**
+     * Kunci penyimpanan browser (versi v2 sesuai PRICE GANDINI MOTOR NEW.docx).
+     */
+    const STORAGE_KEYS = {
+      config: 'gandini_motor_config_v2',
+      catalog: 'gandini_motor_catalog_v2',
+      history: 'gandini_motor_history_v2'
+    };
+
+    const MAX_LOCAL_HISTORY = 500;
+
+    /**
+     * Definisi 8 kategori resmi katalog Bengkel Gandini Motor.
+     */
+    const CATEGORIES = [
+      { id: 'jasa', label: 'Jasa Servis & Perawatan', shortLabel: 'Jasa Servis', group: 'jasa' },
+      { id: 'cuci', label: 'Cuci Kendaraan', shortLabel: 'Cuci', group: 'jasa' },
+      { id: 'oli', label: 'Oli & Oli Gardan', shortLabel: 'Oli & Gardan', group: 'oli' },
+      { id: 'kampas', label: 'Kampas Rem', shortLabel: 'Kampas Rem', group: 'part' },
+      { id: 'kelistrikan', label: 'Kelistrikan, Lampu, Busi & Aki', shortLabel: 'Kelistrikan & Aki', group: 'part' },
+      { id: 'cvt', label: 'CVT, Filter, Seal & Bearing', shortLabel: 'CVT & Filter', group: 'part' },
+      { id: 'ban', label: 'Ban Kendaraan', shortLabel: 'Ban', group: 'part' },
+      { id: 'fastener', label: 'Baut, Mur & Fastener', shortLabel: 'Baut & Mur', group: 'part' }
+    ];
+
+    /**
+     * 11 Poin Safety Check Sheet Gandini Motor.
+     */
+    const SAFETY_CHECKS = [
+      'Oli Mesin & Transmisi',
+      'Kampas Rem Depan (Cakram)',
+      'Kampas Rem Belakang (Tromol / Cakram)',
+      'Rantai Roda / V-Belt & Roller CVT',
+      'Busi (Spark Plug)',
+      'Aki / Baterai & Starter',
+      'Lampu & Sistem Kelistrikan',
+      'Seal Shock / Fork Depan',
+      'Kabel Gas & Kabel Kopling',
+      'Minyak Rem & Sistem Hidrolik',
+      'Ban Depan & Belakang (Ketebalan & Angin)'
+    ];
+
+    /**
+     * 100 Item Standar Harga Resmi sesuai dokumen PRICE GANDINI MOTOR NEW.docx.
+     * Digunakan juga sebagai acuan tombol "Reset ke Harga Resmi".
+     */
+    const OFFICIAL_CATALOG = [
+      // --- 1. JASA SERVIS & PERAWATAN (8 item) ---
+      { id: 'srv-01', nama: 'Servis Ringan Matic', kategori: 'jasa', satuan: 'Per Unit', harga: 40000, cekMekanik: false, aktif: true, deskripsi: 'Pengecekan CVT\nThrottle body\nPengecekan filter udara\nPengecekan Rem\nKelistrikan\nPengecekan busi\nPengecekan Tekanan fuel pump\nPengecekan Ban' },
+      { id: 'srv-02', nama: 'Servis Ringan Cub/ Bebek', kategori: 'jasa', satuan: 'Per Unit', harga: 35000, cekMekanik: false, aktif: true, deskripsi: 'Pengecekan Karburator/Throttle Body\nPengecekan Filter Udara\nPengecekan Rem\nKelistrikan\nPengecekan Ban\nPengecekan Tekanan Fuel Pump (Injeksi)\nPengecekan busi\nPengecekan Rantai' },
+      { id: 'srv-03', nama: 'Servis Ringan Sport', kategori: 'jasa', satuan: 'Per Unit', harga: 45000, cekMekanik: false, aktif: true, deskripsi: 'Pengecekan Karburator/Throttle Body\nPengecekan Filter Udara\nPengecekan Rem\nKelistrikan\nPengecekan Ban\nPengecekan Tekanan Fuel Pump (Injeksi)\nPengecekan busi\nPengecekan Rantai' },
+      { id: 'srv-04', nama: 'Servis Kelistrikan Ringan', kategori: 'jasa', satuan: 'Per Unit', harga: 25000, cekMekanik: false, aktif: true, deskripsi: 'Perawatan, pemeriksaan, dan perbaikan dasar pada sistem kelistrikan' },
+      { id: 'srv-05', nama: 'Servis Kelistrikan Berat', kategori: 'jasa', satuan: 'Per Unit', harga: 100000, cekMekanik: false, aktif: true, deskripsi: 'Perbaikan menyeluruh pada sistem kelistrikan' },
+      { id: 'srv-06', nama: 'Servis Berat / Overhoul Matic', kategori: 'jasa', satuan: 'Per Unit', harga: 150000, cekMekanik: false, aktif: true, deskripsi: 'Perawatan berat dengan membongkar mesin\nServis CVT\nThrottle body\nPengecekan filter udara\nPengecekan Rem\nKelistrikan\nPengecekan busi\nPengecekan Tekanan fuel pump\nPengecekan Ban' },
+      { id: 'srv-07', nama: 'Servis Berat / Overhoul Cub Bebek', kategori: 'jasa', satuan: 'Per Unit', harga: 125000, cekMekanik: false, aktif: true, deskripsi: 'Perawatan berat dengan membongkar mesin\nPengecekan Karburator/Throttle Body\nPengecekan Filter Udara\nPengecekan Rem\nKelistrikan\nPengecekan Ban\nPengecekan Tekanan Fuel Pump (Injeksi)\nPengecekan busi\nPengecekan Rantai' },
+      { id: 'srv-08', nama: 'Servis Berat / Overhoul Sport', kategori: 'jasa', satuan: 'Per Unit', harga: 200000, cekMekanik: false, aktif: true, deskripsi: 'Perawatan berat dengan membongkar mesin\nPengecekan Filter Udara\nPengecekan Rem\nKelistrikan\nPengecekan Ban\nPengecekan Tekanan Fuel Pump (Injeksi)\nPengecekan busi\nPengecekan Rantai' },
+
+      // --- 2. CUCI KENDARAAN (2 item) ---
+      { id: 'cuc-01', nama: 'Cuci Motor', kategori: 'cuci', satuan: 'Per Unit', harga: 10000, cekMekanik: false, aktif: true, deskripsi: 'Cuci bersih sepeda motor' },
+      { id: 'cuc-02', nama: 'Cuci Mobil', kategori: 'cuci', satuan: 'Per Unit', harga: 35000, cekMekanik: false, aktif: true, deskripsi: 'Cuci bersih kendaraan mobil' },
+
+      // --- 3. OLI & OLI GARDAN (17 item) ---
+      { id: 'oli-01', nama: 'Oli Master Silentium Matic 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 70000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-02', nama: 'Oli Durability Bebek 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 60000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-03', nama: 'Oli Master Silentium Matic 0.65L', kategori: 'oli', satuan: 'Per Botol', harga: 65000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-04', nama: 'Oli Yamalube Silver 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 72000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-05', nama: 'Oli Yamalube Sport 1L', kategori: 'oli', satuan: 'Per Botol', harga: 94000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-06', nama: 'Oli Yamalube Super Matic', kategori: 'oli', satuan: 'Per Botol', harga: 104000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-07', nama: 'Oli Federal 1L', kategori: 'oli', satuan: 'Per Botol', harga: 79000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-08', nama: 'Oli Federal 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 70000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-09', nama: 'Oli Mesran 1L', kategori: 'oli', satuan: 'Per Botol', harga: 70000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-10', nama: 'Oli Mesran 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 55000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-11', nama: 'Oli Mpx1 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 82000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-12', nama: 'Oli Mpx1 1L', kategori: 'oli', satuan: 'Per Botol', harga: 97000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-13', nama: 'Oli Mpx2 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 85000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-14', nama: 'Oli Enduro Racing 1L', kategori: 'oli', satuan: 'Per Botol', harga: 87000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'oli-15', nama: 'Oli Gardan AHM', kategori: 'oli', satuan: 'Per Botol', harga: 25000, cekMekanik: false, aktif: true, deskripsi: 'Oli transmisi/gardan matic' },
+      { id: 'oli-16', nama: 'Oli Gardan Yamalube', kategori: 'oli', satuan: 'Per Botol', harga: 25000, cekMekanik: false, aktif: true, deskripsi: 'Oli transmisi/gardan matic' },
+      { id: 'oli-17', nama: 'Oli Shell 0.8L', kategori: 'oli', satuan: 'Per Botol', harga: 75000, cekMekanik: false, aktif: true, deskripsi: '' },
+
+      // --- 4. KAMPAS REM (11 item) ---
+      { id: 'kmp-01', nama: 'Kampas Rem FP-06455-KPP-2700', kategori: 'kampas', satuan: 'Per Set', harga: 27000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-02', nama: 'Kampas Rem FP-06435-KPP-2700', kategori: 'kampas', satuan: 'Per Set', harga: 27000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-03', nama: 'Kampas Rem FP-06435-KSP-2700', kategori: 'kampas', satuan: 'Per Set', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-04', nama: 'Kampas Rem FP-W0045-F1Z-2700', kategori: 'kampas', satuan: 'Per Set', harga: 35000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-05', nama: 'Kampas Rem FP-06455-KVY-2700', kategori: 'kampas', satuan: 'Per Set', harga: 28000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-06', nama: 'Kampas Rem Dpn Supra X Yamamoto', kategori: 'kampas', satuan: 'Per Set', harga: 15000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-07', nama: 'Kampas Rem Depan Vario 150 new Yamamoto', kategori: 'kampas', satuan: 'Per Set', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-08', nama: 'Kampas Rem H2-06435-K97-1200', kategori: 'kampas', satuan: 'Per Set', harga: 30000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-09', nama: 'Kampas Rem FP-F5330-F12-2700', kategori: 'kampas', satuan: 'Per Set', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-10', nama: 'Kampas Rem FP-4312A-362-2700', kategori: 'kampas', satuan: 'Per Set', harga: 27000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'kmp-11', nama: 'Kampas Gandini Motor', kategori: 'kampas', satuan: 'Per Set', harga: 35000, cekMekanik: false, aktif: true, deskripsi: '' },
+
+      // --- 5. KELISTRIKAN, LAMPU, BUSI & AKI (20 item) ---
+      { id: 'el-01', nama: 'Fuse', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 550, cekMekanik: false, aktif: true, deskripsi: 'Sekring' },
+      { id: 'el-02', nama: 'Flasher', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-03', nama: 'Tutup Busi / Cap Supressor', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 55000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-04', nama: 'Lampu Utama Merk Suzuki', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 20000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-05', nama: 'Lampu Blkng Merk Choho', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 5000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-06', nama: 'Dop Cemet B', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 3000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-07', nama: 'Dop Cemet K', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 2000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-08', nama: 'Dop Sein', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 2000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-09', nama: 'Dop Mokini', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 7000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-10', nama: 'Bohlam Aspira H4', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 20000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-11', nama: 'Busi Daytona 3563', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 22000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-12', nama: 'Busi Daytona 3562', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 22000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-13', nama: 'Busi NGK C7', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-14', nama: 'Busi CPR9', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 27000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-15', nama: 'Tombol Starter', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 15000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-16', nama: 'Soket Ect Honda', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 20000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-17', nama: 'Cop Busi 30700-KPH-881', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 65000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-18', nama: 'Aki GS GTZ5V', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 268000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-19', nama: 'Aki GS GTZ6V', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 295000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'el-20', nama: 'Aki Federal', kategori: 'kelistrikan', satuan: 'Per Buah', harga: 165000, cekMekanik: false, aktif: true, deskripsi: '' },
+
+      // --- 6. CVT, FILTER, SEAL & BEARING (27 item) ---
+      { id: 'cvt-01', nama: 'V-Belt KIT', kategori: 'cvt', satuan: 'Per Buah', harga: 165000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-02', nama: 'Oil Seal', kategori: 'cvt', satuan: 'Per Buah', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-03', nama: 'Saringan Udara', kategori: 'cvt', satuan: 'Per Buah', harga: 65000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-04', nama: 'Bearing/laher', kategori: 'cvt', satuan: 'Per Buah', harga: 35000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-05', nama: 'NTN 6300', kategori: 'cvt', satuan: 'Per Buah', harga: 15000, cekMekanik: false, aktif: true, deskripsi: 'Bearing NTN 6300' },
+      { id: 'cvt-06', nama: 'NTN 6301', kategori: 'cvt', satuan: 'Per Buah', harga: 15000, cekMekanik: false, aktif: true, deskripsi: 'Bearing NTN 6301' },
+      { id: 'cvt-07', nama: 'Bearing Pulley Yamaha', kategori: 'cvt', satuan: 'Per Buah', harga: 24000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-08', nama: 'Ebonit Karburator', kategori: 'cvt', satuan: 'Per Buah', harga: 8000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-09', nama: 'Oring Fuel Pump', kategori: 'cvt', satuan: 'Per Buah', harga: 15000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-10', nama: 'Bosh Pulley Depan', kategori: 'cvt', satuan: 'Per Buah', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-11', nama: 'Packing Gardan TGP Beat', kategori: 'cvt', satuan: 'Per Buah', harga: 45000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-12', nama: 'Filter Set 16700-K45-N01', kategori: 'cvt', satuan: 'Per Set', harga: 45000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-13', nama: 'Filter Set 16707-K0J-N01', kategori: 'cvt', satuan: 'Per Set', harga: 35000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-14', nama: 'Filter Set 16707-K15-900', kategori: 'cvt', satuan: 'Per Set', harga: 25000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-15', nama: 'Seal Oli Grand', kategori: 'cvt', satuan: 'Per Buah', harga: 10000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-16', nama: 'Seal 91202-KWN-902', kategori: 'cvt', satuan: 'Per Buah', harga: 14000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-17', nama: 'Seal Set FR Fork 51490-KC5-605', kategori: 'cvt', satuan: 'Per Set', harga: 15000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-18', nama: 'Seal 91255-KVB-902', kategori: 'cvt', satuan: 'Per Buah', harga: 14000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-19', nama: 'Seal 91568-K84-671', kategori: 'cvt', satuan: 'Per Buah', harga: 14000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-20', nama: 'Oring Fuel Pump AHM', kategori: 'cvt', satuan: 'Per Buah', harga: 15000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-21', nama: 'Oring KVB', kategori: 'cvt', satuan: 'Per Buah', harga: 35000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-22', nama: 'Klip Roller (Piece Slide) Mio', kategori: 'cvt', satuan: 'Per Set', harga: 30000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-23', nama: 'Filter Udara FP-17210-KVY-2110', kategori: 'cvt', satuan: 'Per Buah', harga: 45000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-24', nama: 'Filter Udara FP-E4451-NMX-2110', kategori: 'cvt', satuan: 'Per Buah', harga: 62000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-25', nama: 'Filter Udara FP-WE455-MIJ-2110', kategori: 'cvt', satuan: 'Per Buah', harga: 35000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-26', nama: 'Filter Udara FP-17210-KPH-2100', kategori: 'cvt', satuan: 'Per Buah', harga: 40000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'cvt-27', nama: 'V-BELT K0J Federal', kategori: 'cvt', satuan: 'Per Buah', harga: 85000, cekMekanik: false, aktif: true, deskripsi: '' },
+
+      // --- 7. BAN KENDARAAN (5 item) ---
+      { id: 'ban-01', nama: 'Ban 80/90-14 IRC TB', kategori: 'ban', satuan: 'Per Buah', harga: 287000, cekMekanik: false, aktif: true, deskripsi: 'Tubeless' },
+      { id: 'ban-02', nama: 'Ban Depan Vario 160 TB', kategori: 'ban', satuan: 'Per Buah', harga: 345000, cekMekanik: false, aktif: true, deskripsi: 'Tubeless' },
+      { id: 'ban-03', nama: 'Ban Belakang Vario 160 TB', kategori: 'ban', satuan: 'Per Buah', harga: 298000, cekMekanik: false, aktif: true, deskripsi: 'Tubeless' },
+      { id: 'ban-04', nama: 'Ban 80/90-14 TB', kategori: 'ban', satuan: 'Per Buah', harga: 225000, cekMekanik: false, aktif: true, deskripsi: 'Tubeless' },
+      { id: 'ban-05', nama: 'Ban 90/90-14 TB', kategori: 'ban', satuan: 'Per Buah', harga: 268000, cekMekanik: false, aktif: true, deskripsi: 'Tubeless' },
+
+      // --- 8. BAUT, MUR & FASTENER (10 item) ---
+      { id: 'fst-01', nama: 'Baut sekrup', kategori: 'fastener', satuan: 'Per Buah', harga: 1000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-02', nama: 'Baut 10', kategori: 'fastener', satuan: 'Per Buah', harga: 1000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-03', nama: 'Baut 12', kategori: 'fastener', satuan: 'Per Buah', harga: 2000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-04', nama: 'Baut 14', kategori: 'fastener', satuan: 'Per Buah', harga: 4000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-05', nama: 'Mur M5', kategori: 'fastener', satuan: 'Per Buah', harga: 1000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-06', nama: 'Mur M6', kategori: 'fastener', satuan: 'Per Buah', harga: 2000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-07', nama: 'Mur M8', kategori: 'fastener', satuan: 'Per Buah', harga: 3000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-08', nama: 'Klip Body', kategori: 'fastener', satuan: 'Per Buah', harga: 4000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-09', nama: 'Mur Kampas Ganda', kategori: 'fastener', satuan: 'Per Buah', harga: 7000, cekMekanik: false, aktif: true, deskripsi: '' },
+      { id: 'fst-10', nama: 'Sambungan Rantai 428', kategori: 'fastener', satuan: 'Per Buah', harga: 2000, cekMekanik: false, aktif: true, deskripsi: '' }
+    ];
+
+    /**
+     * Data konfigurasi & katalog tertanam (otomatis diperbarui saat Admin mengunduh file HTML baked).
+     * Jangan hapus penanda komentar SEED_DATA di baris bawah ini.
+     */
+    const SEED_DATA = /*__SEED_DATA_START__*/{"config":{"namaBengkel":"Bengkel Gandini Motor","subNama":"TSM SMKN 1 Jenangan","alamat":"Jl. Niken Gandini No. 98, Setono, Kec. Jenangan, Kab. Ponorogo, Jawa Timur 63492","telp":"(0352) 481236","waAdmin":"6281234567890","adminPin":"123456","sheetCsvUrl":"","bookingWebhookUrl":"","sesiWaktu":["Sesi 1 (07.30 - 09.00 WIB)","Sesi 2 (09.00 - 11.00 WIB)","Sesi 3 (11.00 - 13.00 WIB)","Sesi 4 (13.00 - 15.00 WIB)"]},"catalog":null}/*__SEED_DATA_END__*/;
+
+    // Penanda dipecah agar tidak bentrok dengan pencarian indexOf saat baking file HTML
+    const SEED_START_MARKER = '/*__SEED_' + 'DATA_START__*/';
+    const SEED_END_MARKER = '/*__SEED_' + 'DATA_END__*/';
+
+    // Simpan salinan HTML awal sebelum DOM dimodifikasi oleh skrip untuk fitur Unduh HTML Baked
+    const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /* ================================================================
+       FUNGSI UTILITAS DASAR
+       ================================================================ */
+
+    /**
+     * Salinan dalam (deep clone) aman untuk objek & array.
+     */
+    function deepClone(obj) {
+      if (obj === null || typeof obj !== 'object') return obj;
+      try {
+        if (typeof structuredClone === 'function') return structuredClone(obj);
+      } catch (err) {
+        // Lanjut ke fallback JSON
+      }
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    /**
+     * Escape karakter HTML untuk mencegah XSS saat menyisipkan teks dinamis.
+     */
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Escape nilai sel CSV dan cegah formula injection saat dibuka di Excel/Sheets.
+     */
+    function csvEscapeCell(value, delimiter) {
+      let s = String(value == null ? '' : value).replace(/\r\n/g, ' ').replace(/[\r\n]/g, ' ');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (s.includes('"') || s.includes(delimiter) || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    /**
+     * Format nomor WA agar Excel tidak memotong angka 0 di depan atau mengubah ke notasi ilmiah.
+     */
+    function csvPhoneCell(phoneStr, delimiter) {
+      const clean = String(phoneStr || '').replace(/\D/g, '');
+      if (!clean) return csvEscapeCell(phoneStr || '', delimiter);
+      if (delimiter === ';') {
+        return '"=""' + clean + '"""';
+      }
+      return csvEscapeCell("'" + clean, delimiter);
+    }
+
+    /**
+     * Format angka menjadi string Rupiah (contoh: 550 -> "Rp 550", 40000 -> "Rp 40.000").
+     */
+    function formatRupiah(angka) {
+      const n = Math.round(Number(angka) || 0);
+      return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    /**
+     * Normalisasi nomor HP ke format internasional WhatsApp (62...).
+     */
+    function normalizeWa(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) return '62' + digits.slice(1);
+      if (!digits.startsWith('62')) return '62' + digits;
+      return digits;
+    }
+
+    /**
+     * Membuat kode booking unik singkat (contoh: GM-261218-4A9F).
+     */
+    function generateBookingCode() {
+      const d = new Date();
+      const yy = String(d.getFullYear()).slice(-2);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `GM-${yy}${mm}${dd}-${rnd}`;
+    }
+
+    /**
+     * Format tanggal ISO (YYYY-MM-DD) ke format lokal Indonesia yang mudah dibaca.
+     */
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const m = parseInt(parts[1], 10) - 1;
+      return `${parts[2]} ${bulan[m] || parts[1]} ${parts[0]}`;
+    }
+
+    /**
+     * Format waktu ISO ke tampilan tanggal & jam singkat lokal WIB.
+     */
+    function formatTimestampIndo(isoTs) {
+      if (!isoTs) return '-';
+      const d = new Date(isoTs);
+      if (isNaN(d.getTime())) return String(isoTs);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    /**
+     * Salin teks ke clipboard secara kompatibel dengan iFrame (execCommand).
+     */
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    /**
+     * Tampilkan notifikasi toast (pengganti alert()).
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-auto-700 text-white border-auto-500',
+        warning: 'bg-amber-600 text-white border-amber-400',
+        info: 'bg-navy-900 text-white border-navy-600'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl animate-fade-in ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    /**
+     * Dialog konfirmasi kustom berbasis Promise (pengganti confirm()).
+     */
+    function showConfirm(title, message, okLabel = 'Ya, Lanjutkan') {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const btnOk = document.getElementById('btnConfirmOk');
+        const btnCancel = document.getElementById('btnConfirmCancel');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        btnOk.textContent = okLabel;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          btnOk.removeEventListener('click', onOk);
+          btnCancel.removeEventListener('click', onCancel);
+          resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        btnOk.addEventListener('click', onOk);
+        btnCancel.addEventListener('click', onCancel);
+      });
+    }
+
+    /**
+     * Unduh konten teks sebagai file di browser.
+     */
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /**
+     * Ambil informasi objek kategori dari ID.
+     */
+    function getCategoryMeta(catId) {
+      return CATEGORIES.find(c => c.id === catId) || { id: catId, label: 'Lainnya', shortLabel: 'Lainnya', group: 'part' };
+    }
+
+    /**
+     * Parser satu baris CSV yang mendukung nilai dalam tanda kutip.
+     */
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    /**
+     * Parser teks CSV Google Sheets menjadi array item katalog.
+     */
+    function parseCatalogCsv(csvText) {
+      const lines = String(csvText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+      if (lines.length < 2) return [];
+      const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase().trim());
+      const idx = (name) => headers.indexOf(name);
+      const validCats = new Set(CATEGORIES.map(c => c.id));
+      const items = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        const get = (colName, fallbackIdx) => {
+          const pos = idx(colName);
+          return pos >= 0 ? (cols[pos] || '') : (cols[fallbackIdx] || '');
+        };
+        const nama = get('nama', 1).trim();
+        if (!nama) continue;
+        const rawCat = get('kategori', 2).trim().toLowerCase();
+        const kategori = validCats.has(rawCat) ? rawCat : 'cvt';
+        const rawHarga = get('harga', 4).replace(/[^\d]/g, '');
+        const cekStr = get('cekmekanik', 5).toLowerCase();
+        const aktifStr = get('aktif', 6).toLowerCase();
+        items.push({
+          id: get('id', 0).trim() || `csv-${i}`,
+          nama,
+          kategori,
+          satuan: get('satuan', 3).trim() || 'Per Buah',
+          harga: rawHarga === '' ? 0 : parseInt(rawHarga, 10),
+          cekMekanik: cekStr === 'true' || cekStr === 'ya' || cekStr === '1',
+          aktif: !(aktifStr === 'false' || aktifStr === 'tidak' || aktifStr === '0'),
+          deskripsi: get('deskripsi', 7).replace(/\\n/g, '\n').trim()
+        });
+      }
+      return items;
+    }
+
+    /* ================================================================
+       STATE APLIKASI
+       ================================================================ */
+
+    const defaultCatalogData = Array.isArray(SEED_DATA.catalog) && SEED_DATA.catalog.length > 0
+      ? SEED_DATA.catalog
+      : OFFICIAL_CATALOG;
+
+    const appState = {
+      config: deepClone(SEED_DATA.config),
+      catalog: deepClone(defaultCatalogData),
+      cart: {},
+      customItems: [],
+      history: [],
+      activeCategory: 'all',
+      searchQuery: '',
+      openAccordions: new Set(['jasa', 'cuci']),
+      adminUnlocked: false,
+      adminTab: 'catalog',
+      adminCategory: 'all',
+      adminSearch: '',
+      historyFilter: {
+        search: '',
+        status: 'all',
+        dateFrom: '',
+        dateTo: ''
+      }
+    };
+
+    /**
+     * Muat config, katalog, dan riwayat booking dari localStorage.
+     */
+    function loadPersistedData() {
+      try {
+        const savedCfg = localStorage.getItem(STORAGE_KEYS.config);
+        if (savedCfg) {
+          const parsed = JSON.parse(savedCfg);
+          if (parsed && typeof parsed === 'object') {
+            appState.config = Object.assign(deepClone(SEED_DATA.config), parsed);
+          }
+        }
+        const savedCat = localStorage.getItem(STORAGE_KEYS.catalog);
+        if (savedCat) {
+          const parsed = JSON.parse(savedCat);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.catalog = parsed;
+          }
+        }
+        const savedHist = localStorage.getItem(STORAGE_KEYS.history);
+        if (savedHist) {
+          const parsed = JSON.parse(savedHist);
+          if (Array.isArray(parsed)) {
+            appState.history = parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal membaca localStorage:', err);
+      }
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(appState.config));
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan ke browser.', 'error');
+      }
+    }
+
+    function saveCatalog() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(appState.catalog));
+      } catch (err) {
+        showToast('Gagal menyimpan katalog ke browser.', 'error');
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(appState.history));
+      } catch (err) {
+        console.warn('Gagal menyimpan riwayat booking:', err);
+      }
+    }
+
+    /**
+     * Muat ulang harga live dari URL CSV Google Sheets jika dikonfigurasi.
+     */
+    async function syncFromGoogleSheets(silent = true) {
+      const url = (appState.config.sheetCsvUrl || '').trim();
+      const badge = document.getElementById('sheetSyncBadge');
+      const banner = document.getElementById('syncNoticeBanner');
+      if (!url) {
+        badge.classList.add('hidden');
+        banner.classList.add('hidden');
+        return false;
+      }
+
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const items = parseCatalogCsv(text);
+        if (items.length === 0) throw new Error('Data CSV kosong atau format kolom tidak sesuai.');
+
+        appState.catalog = items;
+        saveCatalog();
+        badge.classList.remove('hidden');
+        badge.classList.add('sm:inline-flex');
+        banner.className = 'mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm border bg-emerald-50 border-emerald-200 text-emerald-800 flex items-center justify-between gap-3';
+        banner.innerHTML = `<span><b>Tersinkronisasi Live:</b> ${items.length} item terbaru dimuat dari Google Sheets.</span>`;
+        banner.classList.remove('hidden');
+        refreshAllViews();
+        if (!silent) showToast(`Berhasil sinkron ${items.length} item dari Google Sheets!`, 'success');
+        return true;
+      } catch (err) {
+        banner.className = 'mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm border bg-amber-50 border-amber-300 text-amber-900 flex items-center justify-between gap-3';
+        banner.innerHTML = `<span><b>Info Sinkron:</b> Gagal memuat Google Sheets (${escapeHtml(err.message)}). Menampilkan data lokal terakhir.</span>`;
+        banner.classList.remove('hidden');
+        if (!silent) showToast('Gagal sinkron Google Sheets: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    /**
+     * Kirim satu data pesanan secara otomatis ke Google Sheets melalui Webhook Apps Script.
+     * Memakai text/plain + mode no-cors agar bebas error CORS pada GitHub Pages / hosting statis.
+     */
+    async function sendBookingToSheet(payload, showModalStatus = true) {
+      const url = (appState.config.bookingWebhookUrl || '').trim();
+      const statusEl = document.getElementById('waSheetStatus');
+      if (!url) {
+        if (showModalStatus && statusEl) statusEl.classList.add('hidden');
+        return false;
+      }
+      if (showModalStatus && statusEl) {
+        statusEl.className = 'text-[11px] font-medium text-emerald-100 mt-0.5';
+        statusEl.textContent = 'Mengirim rekap otomatis ke Google Sheets...';
+        statusEl.classList.remove('hidden');
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (showModalStatus && statusEl) {
+          statusEl.textContent = '✓ Rekap otomatis diteruskan ke Google Sheets bengkel.';
+        }
+        return true;
+      } catch (err) {
+        if (showModalStatus && statusEl) {
+          statusEl.className = 'text-[11px] font-medium text-amber-200 mt-0.5';
+          statusEl.textContent = '⚠ Rekap Sheets gagal dikirim (silakan tetap lanjut kirim WA).';
+        }
+        return false;
+      }
+    }
+
+    /* ================================================================
+       RENDERING UI UTAMA (IDENTITAS, KATALOG, KALKULATOR)
+       ================================================================ */
+
+    /**
+     * Perbarui teks header, hero, sesi waktu, dan footer sesuai config bengkel.
+     */
+    function renderBranding() {
+      const cfg = appState.config;
+      document.getElementById('headerWorkshopName').textContent = cfg.namaBengkel;
+      document.getElementById('heroAddress').querySelector('span').textContent = cfg.alamat;
+      document.getElementById('footerInfo').textContent = `${cfg.namaBengkel} — ${cfg.subNama} • Telp ${cfg.telp}`;
+
+      const activeCount = appState.catalog.filter(it => it.aktif !== false).length;
+      document.getElementById('statTotalItems').textContent = activeCount;
+
+      const sesiSelect = document.getElementById('inputSesi');
+      const prevVal = sesiSelect.value;
+      const sesiList = Array.isArray(cfg.sesiWaktu) && cfg.sesiWaktu.length > 0
+        ? cfg.sesiWaktu
+        : ['Sesi 1 (07.30 - 09.00 WIB)', 'Sesi 2 (09.00 - 11.00 WIB)'];
+      sesiSelect.innerHTML = sesiList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (sesiList.includes(prevVal)) sesiSelect.value = prevVal;
+    }
+
+    /**
+     * Render daftar checkbox Safety Check Sheet.
+     */
+    function renderSafetyChecks() {
+      const grid = document.getElementById('safetyCheckGrid');
+      grid.innerHTML = SAFETY_CHECKS.map((label, i) => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition text-xs sm:text-sm text-slate-700">
+          <input type="checkbox" class="safety-check-input mt-0.5 w-4 h-4 accent-navy-800 rounded shrink-0" value="${escapeHtml(label)}" id="sc-${i}" />
+          <span>${escapeHtml(label)}</span>
+        </label>
+      `).join('');
+    }
+
+    /**
+     * Render tombol filter kategori di atas katalog.
+     */
+    function renderCategoryPills() {
+      const wrap = document.getElementById('categoryPills');
+      const activeItems = appState.catalog.filter(it => it.aktif !== false);
+      const pillBtn = (id, label, count) => {
+        const isActive = appState.activeCategory === id;
+        const cls = isActive
+          ? 'bg-navy-800 text-white border-navy-800 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+        return `
+          <button type="button" data-cat-pill="${escapeHtml(id)}"
+            class="px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap transition shrink-0 ${cls}">
+            ${escapeHtml(label)} <span class="opacity-70">(${count})</span>
+          </button>`;
+      };
+
+      let html = pillBtn('all', 'Semua', activeItems.length);
+      CATEGORIES.forEach(cat => {
+        const count = activeItems.filter(it => it.kategori === cat.id).length;
+        if (count > 0) html += pillBtn(cat.id, cat.shortLabel, count);
+      });
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll('[data-cat-pill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.activeCategory = btn.getAttribute('data-cat-pill');
+          if (appState.activeCategory !== 'all') {
+            appState.openAccordions.add(appState.activeCategory);
+          }
+          renderCategoryPills();
+          renderCatalog();
+        });
+      });
+    }
+
+    /**
+     * Render daftar katalog jasa/oli/sparepart dalam bentuk accordion kategori.
+     */
+    function renderCatalog() {
+      const container = document.getElementById('catalogContainer');
+      const q = appState.searchQuery.trim().toLowerCase();
+      const filtered = appState.catalog.filter(item => {
+        if (item.aktif === false) return false;
+        if (appState.activeCategory !== 'all' && item.kategori !== appState.activeCategory) return false;
+        if (!q) return true;
+        const catMeta = getCategoryMeta(item.kategori);
+        return (
+          item.nama.toLowerCase().includes(q) ||
+          (item.deskripsi || '').toLowerCase().includes(q) ||
+          (item.satuan || '').toLowerCase().includes(q) ||
+          catMeta.label.toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
+            Tidak ditemukan item yang cocok dengan pencarian "<b>${escapeHtml(appState.searchQuery)}</b>".<br/>
+            Anda dapat menambahkannya pada kolom <b>Request Khusus di Luar Daftar</b> di bawah.
+          </div>`;
+        return;
+      }
+
+      const catsToShow = CATEGORIES.filter(c => filtered.some(it => it.kategori === c.id));
+      container.innerHTML = catsToShow.map(cat => {
+        const items = filtered.filter(it => it.kategori === cat.id);
+        const isOpen = q.length > 0 || appState.activeCategory !== 'all' || appState.openAccordions.has(cat.id);
+        const selectedInCat = items.reduce((acc, it) => acc + (appState.cart[it.id] || 0), 0);
+
+        return `
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+            <button type="button" data-toggle-cat="${escapeHtml(cat.id)}"
+              class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-2 text-left transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-xs sm:text-sm text-navy-900 truncate">${escapeHtml(cat.label)}</span>
+                <span class="text-[11px] text-slate-500 shrink-0">${items.length} item</span>
+                ${selectedInCat > 0 ? `<span class="px-2 py-0.5 rounded-full bg-auto-100 text-auto-700 text-[10px] font-bold shrink-0">${selectedInCat} dipilih</span>` : ''}
+              </div>
+              <svg class="w-4 h-4 text-slate-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="${isOpen ? 'block' : 'hidden'} divide-y divide-slate-100">
+              ${items.map(renderCatalogItemRow).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const catId = btn.getAttribute('data-toggle-cat');
+          if (appState.openAccordions.has(catId)) {
+            appState.openAccordions.delete(catId);
+          } else {
+            appState.openAccordions.add(catId);
+          }
+          renderCatalog();
+        });
+      });
+
+      container.querySelectorAll('[data-qty-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-item-id');
+          const action = btn.getAttribute('data-qty-action');
+          changeCartQty(id, action === 'inc' ? 1 : -1);
+        });
+      });
+    }
+
+    /**
+     * Render satu baris item katalog dengan rincian & pengatur kuantitas.
+     */
+    function renderCatalogItemRow(item) {
+      const qty = appState.cart[item.id] || 0;
+      const descLines = (item.deskripsi || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const isSelected = qty > 0;
+      const rowBg = isSelected ? 'bg-red-50/50' : 'bg-white hover:bg-slate-50/70';
+
+      let descHtml = '';
+      if (descLines.length === 1) {
+        descHtml = `<p class="text-[11px] text-slate-500 mt-1">${escapeHtml(descLines[0])}</p>`;
+      } else if (descLines.length > 1) {
+        descHtml = `
+          <details class="mt-1.5 group">
+            <summary class="text-[11px] font-medium text-navy-600 cursor-pointer select-none hover:underline">
+              Lihat rincian pengerjaan (${descLines.length} poin)
+            </summary>
+            <ul class="mt-1.5 space-y-0.5 text-[11px] text-slate-600 list-disc pl-4">
+              ${descLines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
+            </ul>
+          </details>`;
+      }
+
+      const priceHtml = item.cekMekanik
+        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">Perlu Cek Mekanik</span>`
+        : `<span class="text-sm font-extrabold text-navy-900">${formatRupiah(item.harga)}</span>`;
+
+      const controlsHtml = qty === 0
+        ? `<button type="button" data-qty-action="inc" data-item-id="${escapeHtml(item.id)}"
+             class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-auto-600 active:scale-95 text-white text-xs font-bold transition shadow-sm whitespace-nowrap">
+             + Tambah
+           </button>`
+        : `<div class="inline-flex items-center gap-1 bg-white border border-auto-300 rounded-xl p-0.5 shadow-sm">
+             <button type="button" data-qty-action="dec" data-item-id="${escapeHtml(item.id)}" aria-label="Kurangi"
+               class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base flex items-center justify-center">−</button>
+             <span class="w-7 text-center text-xs sm:text-sm font-extrabold text-navy-900">${qty}</span>
+             <button type="button" data-qty-action="inc" data-item-id="${escapeHtml(item.id)}" aria-label="Tambah"
+               class="w-8 h-8 rounded-lg bg-auto-600 hover:bg-auto-700 text-white font-bold text-base flex items-center justify-center">+</button>
+           </div>`;
+
+      return `
+        <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${rowBg}">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${escapeHtml(item.nama)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">${escapeHtml(item.satuan || 'Per Buah')}</span>
+            </div>
+            <div class="mt-1 flex items-center gap-2">
+              ${priceHtml}
+              ${qty > 1 && !item.cekMekanik ? `<span class="text-[11px] font-semibold text-auto-600">× ${qty} = ${formatRupiah(item.harga * qty)}</span>` : ''}
+            </div>
+            ${descHtml}
+          </div>
+          <div class="shrink-0 flex justify-end">${controlsHtml}</div>
+        </div>
+      `;
+    }
+
+    /**
+     * Render daftar item khusus di luar katalog resmi.
+     */
+    function renderCustomItems() {
+      const list = document.getElementById('customItemsList');
+      if (appState.customItems.length === 0) {
+        list.innerHTML = '';
+        return;
+      }
+      list.innerHTML = appState.customItems.map((it, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-slate-800">${escapeHtml(it.nama)}</span>
+            <span class="text-slate-600 ml-1">× ${it.qty}</span>
+            <span class="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-200/70 text-amber-900 text-[10px] font-semibold">Cek Mekanik</span>
+          </div>
+          <button type="button" data-remove-custom="${idx}"
+            class="w-7 h-7 rounded-lg hover:bg-amber-200 text-amber-900 font-bold shrink-0">✕</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-remove-custom]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-remove-custom'), 10);
+          appState.customItems.splice(i, 1);
+          renderCustomItems();
+          updateSummary();
+        });
+      });
+    }
+
+    /**
+     * Ubah jumlah item dalam keranjang booking.
+     */
+    function changeCartQty(itemId, delta) {
+      const current = appState.cart[itemId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete appState.cart[itemId];
+      } else {
+        appState.cart[itemId] = next;
+      }
+      renderCategoryPills();
+      renderCatalog();
+      updateSummary();
+    }
+
+    /**
+     * Hitung subtotal, total, daftar item terpilih, serta deteksi potensi dobel.
+     */
+    function calculateSummary() {
+      const selectedItems = [];
+      let subJasa = 0;
+      let subOli = 0;
+      let subPart = 0;
+      let totalQty = 0;
+      let hasCek = false;
+      let servisCount = 0;
+      let oliMesinCount = 0;
+
+      appState.catalog.forEach(item => {
+        const qty = appState.cart[item.id] || 0;
+        if (qty <= 0) return;
+        const catMeta = getCategoryMeta(item.kategori);
+        const subtotal = item.cekMekanik ? 0 : (Number(item.harga) || 0) * qty;
+        selectedItems.push({ item, qty, subtotal, group: catMeta.group });
+        totalQty += qty;
+        if (item.cekMekanik) {
+          hasCek = true;
+        } else {
+          if (catMeta.group === 'jasa') subJasa += subtotal;
+          else if (catMeta.group === 'oli') subOli += subtotal;
+          else subPart += subtotal;
+        }
+        if (item.kategori === 'jasa' && /servis (ringan|berat)/i.test(item.nama)) servisCount += qty;
+        if (item.kategori === 'oli' && !/gardan/i.test(item.nama)) oliMesinCount += qty;
+      });
+
+      appState.customItems.forEach(ci => {
+        totalQty += ci.qty;
+        hasCek = true;
+      });
+
+      const warnings = [];
+      if (servisCount > 1) {
+        warnings.push('Anda memilih lebih dari 1 paket Servis Ringan/Berat. Pastikan memang untuk lebih dari 1 unit atau hapus yang tidak diperlukan.');
+      }
+      if (oliMesinCount > 1) {
+        warnings.push('Anda memilih lebih dari 1 botol Oli Mesin. Abaikan peringatan ini jika memang ingin membeli lebih dari satu.');
+      }
+
+      return {
+        selectedItems,
+        customItems: appState.customItems,
+        totalQty,
+        subJasa,
+        subOli,
+        subPart,
+        total: subJasa + subOli + subPart,
+        hasCek,
+        warnings
+      };
+    }
+
+    /**
+     * Render isi ringkasan estimasi biaya (digunakan bersama oleh sidebar desktop & drawer mobile).
+     */
+    function buildSummaryHtml(s) {
+      if (s.totalQty === 0) {
+        return `
+          <div class="text-center py-6 space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-xl">🛠️</div>
+            <p class="text-xs font-semibold text-slate-600">Belum ada jasa atau sparepart dipilih</p>
+            <p class="text-[11px] text-slate-400">Pilih item di Bagian 3 untuk melihat kalkulasi harga real-time.</p>
+          </div>
+          <div class="pt-3 border-t border-slate-200">
+            <button type="button" data-action="submit"
+              class="w-full px-4 py-3 rounded-xl bg-slate-200 text-slate-500 text-sm font-bold cursor-pointer hover:bg-slate-300 transition">
+              Kirim Booking ke WhatsApp
+            </button>
+          </div>
+        `;
+      }
+
+      const itemRows = s.selectedItems.map(({ item, qty, subtotal }) => `
+        <div class="flex items-start justify-between gap-2 text-xs py-1.5">
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(item.nama)}</div>
+            <div class="text-[11px] text-slate-500">${qty} × ${item.cekMekanik ? 'Cek Mekanik' : formatRupiah(item.harga)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-bold text-navy-900">${item.cekMekanik ? 'Cek' : formatRupiah(subtotal)}</span>
+            <button type="button" data-remove-id="${escapeHtml(item.id)}" title="Hapus"
+              class="w-5 h-5 rounded-md bg-slate-100 hover:bg-auto-100 text-slate-500 hover:text-auto-600 text-[10px] font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      const customRows = s.customItems.map((ci, idx) => `
+        <div class="flex items-start justify-between gap-2 text-xs py-1.5">
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(ci.nama)}</div>
+            <div class="text-[11px] text-amber-700">${ci.qty} × Request Khusus</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-bold text-amber-700 text-[11px]">Cek</span>
+            <button type="button" data-remove-custom-sum="${idx}" title="Hapus"
+              class="w-5 h-5 rounded-md bg-slate-100 hover:bg-auto-100 text-slate-500 hover:text-auto-600 text-[10px] font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="max-h-60 overflow-y-auto divide-y divide-slate-100 pr-1">
+          ${itemRows}
+          ${customRows}
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-200 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal Jasa &amp; Cuci</span>
+            <span class="font-semibold">${formatRupiah(s.subJasa)}</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal Oli &amp; Gardan</span>
+            <span class="font-semibold">${formatRupiah(s.subOli)}</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal Sparepart</span>
+            <span class="font-semibold">${formatRupiah(s.subPart)}</span>
+          </div>
+          <div class="pt-2 mt-2 border-t border-dashed border-slate-300 flex justify-between items-baseline">
+            <span class="text-sm font-bold text-navy-900">TOTAL ESTIMASI</span>
+            <span class="text-lg font-extrabold text-auto-600">${formatRupiah(s.total)}</span>
+          </div>
+          ${s.hasCek ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-2">⚠️ Terdapat item <b>Perlu Cek Mekanik</b> yang belum termasuk dalam nominal di atas.</p>` : ''}
+        </div>
+        <div class="mt-4 space-y-2">
+          <button type="button" data-action="submit"
+            class="w-full px-4 py-3 rounded-xl bg-auto-600 hover:bg-auto-700 active:scale-[0.98] text-white text-sm font-bold shadow-md transition">
+            Kirim Booking ke WhatsApp
+          </button>
+          <button type="button" data-action="reset"
+            class="w-full px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">
+            Reset Pilihan Item
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * Perbarui tampilan kalkulator di desktop, mobile sticky bar, drawer, dan peringatan dobel.
+     */
+    function updateSummary() {
+      const s = calculateSummary();
+      const html = buildSummaryHtml(s);
+
+      document.getElementById('desktopItemCount').textContent = `${s.totalQty} item`;
+      document.getElementById('mobileItemBadge').textContent = `${s.totalQty} item`;
+      document.getElementById('mobileTotalText').textContent = s.hasCek && s.total === 0
+        ? 'Perlu Cek Mekanik'
+        : formatRupiah(s.total) + (s.hasCek ? ' +' : '');
+
+      document.getElementById('desktopSummaryBody').innerHTML = html;
+      document.getElementById('mobileDrawerBody').innerHTML = html;
+
+      // Peringatan anti-dobel
+      const warnBox = document.getElementById('duplicateWarning');
+      const warnText = document.getElementById('duplicateWarningText');
+      if (s.warnings.length > 0) {
+        warnText.innerHTML = s.warnings.map(w => `<div>${escapeHtml(w)}</div>`).join('');
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      // Pasang event listener tombol aksi di dalam summary desktop & mobile
+      document.querySelectorAll('[data-remove-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-remove-id');
+          delete appState.cart[id];
+          renderCategoryPills();
+          renderCatalog();
+          updateSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-remove-custom-sum]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-remove-custom-sum'), 10);
+          appState.customItems.splice(idx, 1);
+          renderCustomItems();
+          updateSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-action="submit"]').forEach(b => b.addEventListener('click', handleBookingSubmit));
+      document.querySelectorAll('[data-action="reset"]').forEach(b => b.addEventListener('click', handleResetBooking));
+    }
+
+    /**
+     * Format rincian subtotal estimasi biaya untuk pesan WhatsApp.
+     */
+    function formatWaSummaryLines(lines, s) {
+      lines.push('');
+      lines.push(`• Subtotal Jasa & Cuci: ${formatRupiah(s.subJasa)}`);
+      lines.push(`• Subtotal Oli & Gardan: ${formatRupiah(s.subOli)}`);
+      lines.push(`• Subtotal Sparepart: ${formatRupiah(s.subPart)}`);
+      lines.push(`• *TOTAL ESTIMASI AWAL: ${formatRupiah(s.total)}*`);
+      if (s.hasCek) lines.push('⚠ _Terdapat item Perlu Cek Mekanik._');
+      return lines;
+    }
+
+    /**
+     * Susun teks lengkap pesan booking WhatsApp.
+     */
+    function buildWaMessage(data, s) {
+      const lines = [
+        `*BOOKING SERVIS GTK — ${appState.config.namaBengkel.toUpperCase()}*`,
+        `${appState.config.subNama}`,
+        `Kode Booking: *${data.kode}*`,
+        '━━━━━━━━━━━━━━━━━━',
+        '*1. DATA GTK*',
+        `• Nama: ${data.nama}`,
+        `• Status: ${data.status}`,
+        `• Unit/Mapel: ${data.unit}`,
+        `• No. WA: ${data.wa}`,
+        '',
+        '*2. DATA KENDARAAN & JADWAL*',
+        `• No. Polisi: ${data.nopol}`,
+        `• Kendaraan: ${data.merek} ${data.tipe} (${data.jenis})`,
+        data.km ? `• Odometer: ${data.km} km` : '',
+        `• Tanggal: ${formatTanggalIndo(data.tanggal)}`,
+        `• Sesi: ${data.sesi}`,
+        `• Keluhan: ${data.keluhan}`,
+        '',
+        '*3. REQUEST JASA & SPAREPART*'
+      ].filter(line => line !== '');
+
+      s.selectedItems.forEach(({ item, qty, subtotal }) => {
+        const hargaStr = item.cekMekanik ? 'Perlu Cek Mekanik' : formatRupiah(subtotal);
+        lines.push(`- ${item.nama} (${qty} ${item.satuan}) — ${hargaStr}`);
+      });
+
+      s.customItems.forEach(ci => {
+        lines.push(`- ${ci.nama} (${ci.qty}x) — Request Khusus / Cek Mekanik`);
+      });
+
+      formatWaSummaryLines(lines, s);
+
+      if (data.safetyChecks.length > 0) {
+        lines.push('');
+        lines.push('*4. SAFETY CHECK PRIORITAS*');
+        lines.push(data.safetyChecks.join(', '));
+      }
+
+      if (data.catatan) {
+        lines.push('');
+        lines.push(`*Catatan Khusus:* ${data.catatan}`);
+      }
+
+      lines.push('');
+      lines.push('_Catatan: Nominal di atas adalah estimasi awal sesuai standar harga resmi. Biaya final dikonfirmasi setelah pengecekan mekanik._');
+      return lines.join('\n');
+    }
+
+    /**
+     * Validasi formulir booking, simpan ke riwayat, kirim ke webhook Sheets (jika aktif),
+     * dan tampilkan modal pratinjau WhatsApp.
+     */
+    function handleBookingSubmit() {
+      const nama = document.getElementById('inputNama').value.trim();
+      const status = document.getElementById('inputStatus').value;
+      const unit = document.getElementById('inputUnit').value.trim();
+      const waRaw = document.getElementById('inputWa').value.trim();
+      const nopol = document.getElementById('inputNopol').value.trim().toUpperCase();
+      const jenis = document.getElementById('inputJenis').value;
+      const merek = document.getElementById('inputMerek').value;
+      const tipe = document.getElementById('inputTipe').value.trim();
+      const km = document.getElementById('inputKm').value.trim();
+      const tanggal = document.getElementById('inputTanggal').value;
+      const sesi = document.getElementById('inputSesi').value;
+      const keluhan = document.getElementById('inputKeluhan').value.trim();
+      const catatan = document.getElementById('inputCatatan').value.trim();
+      const safetyChecks = Array.from(document.querySelectorAll('.safety-check-input:checked')).map(el => el.value);
+
+      const s = calculateSummary();
+
+      if (!nama) return focusError('inputNama', 'Mohon isi Nama Lengkap GTK.');
+      if (!unit) return focusError('inputUnit', 'Mohon isi Unit Kerja / Mata Pelajaran.');
+      if (!waRaw || normalizeWa(waRaw).length < 10) return focusError('inputWa', 'Mohon masukkan Nomor HP/WhatsApp yang valid.');
+      if (!nopol) return focusError('inputNopol', 'Mohon isi Nomor Polisi kendaraan.');
+      if (!tipe) return focusError('inputTipe', 'Mohon isi Tipe / Model & Tahun kendaraan.');
+      if (!tanggal) return focusError('inputTanggal', 'Mohon pilih Rencana Tanggal Servis.');
+      if (!keluhan) return focusError('inputKeluhan', 'Mohon isi Keluhan Utama / permintaan servis.');
+      if (s.totalQty === 0) {
+        document.getElementById('mobileDrawer').classList.add('hidden');
+        document.getElementById('catalogContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Silakan pilih minimal 1 jasa servis, cuci, oli, atau sparepart.', 'warning');
+        return;
+      }
+
+      const itemsSummary = s.selectedItems.map(({ item, qty, subtotal }) => {
+        const hargaStr = item.cekMekanik ? 'Cek Mekanik' : formatRupiah(subtotal);
+        return `${item.nama} (${qty} ${item.satuan}) [${hargaStr}]`;
+      }).join('; ');
+
+      const customItemsText = s.customItems.map(ci => `${ci.nama} (${ci.qty}x)`).join('; ');
+
+      const kode = generateBookingCode();
+      const data = {
+        kode,
+        timestamp: new Date().toISOString(),
+        nama, status, unit, wa: waRaw, waNorm: normalizeWa(waRaw),
+        nopol, jenis, merek, tipe, km, tanggal, sesi, keluhan,
+        itemsSummary,
+        customItemsText,
+        safetyChecks, catatan,
+        subJasa: s.subJasa,
+        subOli: s.subOli,
+        subPart: s.subPart,
+        total: s.total,
+        hasCek: s.hasCek,
+        itemsCount: s.totalQty,
+        statusBooking: 'Menunggu'
+      };
+
+      const message = buildWaMessage(data, s);
+      data.message = message;
+
+      // Simpan ke riwayat lokal (maks 500 entri terbaru)
+      appState.history.unshift(data);
+      if (appState.history.length > MAX_LOCAL_HISTORY) appState.history.length = MAX_LOCAL_HISTORY;
+      saveHistory();
+
+      // Siapkan modal WA
+      const adminWa = normalizeWa(appState.config.waAdmin);
+      const waUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(message)}`;
+      document.getElementById('waBookingCode').textContent = kode;
+      document.getElementById('waPreviewText').textContent = message;
+      document.getElementById('btnLaunchWa').setAttribute('href', waUrl);
+
+      document.getElementById('mobileDrawer').classList.add('hidden');
+      document.getElementById('waModal').classList.remove('hidden');
+
+      // Kirim otomatis ke Google Sheets bila webhook sudah dipasang admin (non-blocking)
+      sendBookingToSheet({
+        kode: data.kode,
+        timestamp: data.timestamp,
+        nama: data.nama,
+        status: data.status,
+        unit: data.unit,
+        wa: data.wa,
+        waNorm: data.waNorm,
+        nopol: data.nopol,
+        jenis: data.jenis,
+        merek: data.merek,
+        tipe: data.tipe,
+        km: data.km,
+        tanggal: data.tanggal,
+        sesi: data.sesi,
+        keluhan: data.keluhan,
+        itemsSummary: data.itemsSummary,
+        customItemsText: data.customItemsText,
+        safetyChecksText: data.safetyChecks.join(', '),
+        catatan: data.catatan,
+        subJasa: data.subJasa,
+        subOli: data.subOli,
+        subPart: data.subPart,
+        total: data.total,
+        hasCek: data.hasCek,
+        itemsCount: data.itemsCount,
+        statusBooking: data.statusBooking
+      }, true);
+
+      showToast(`Booking ${kode} siap dikirim ke WhatsApp!`, 'success');
+    }
+
+    function focusError(inputId, message) {
+      document.getElementById('mobileDrawer').classList.add('hidden');
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+        el.classList.add('ring-2', 'ring-auto-500', 'border-auto-500');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-auto-500', 'border-auto-500'), 2400);
+      }
+      showToast(message, 'warning');
+    }
+
+    /**
+     * Reset seluruh item jasa/sparepart terpilih setelah konfirmasi modal kustom.
+     */
+    async function handleResetBooking() {
+      const ok = await showConfirm('Reset Pilihan Item?', 'Semua jasa servis, oli, sparepart, dan request khusus yang telah dipilih akan dikosongkan.', 'Ya, Reset');
+      if (!ok) return;
+      appState.cart = {};
+      appState.customItems = [];
+      renderCategoryPills();
+      renderCatalog();
+      renderCustomItems();
+      updateSummary();
+      showToast('Pilihan item telah direset.', 'info');
+    }
+
+    /**
+     * Segarkan seluruh tampilan publik setelah data berubah dari admin atau Google Sheets.
+     */
+    function refreshAllViews() {
+      renderBranding();
+      renderCategoryPills();
+      renderCatalog();
+      updateSummary();
+    }
+
+    /* ================================================================
+       PANEL ADMIN (LOGIN PIN, KELOLA HARGA, PENGATURAN, RIWAYAT, SINKRON)
+       ================================================================ */
+
+    function openAdminEntry() {
+      if (appState.adminUnlocked) {
+        openAdminModal();
+      } else {
+        document.getElementById('inputAdminPin').value = '';
+        document.getElementById('adminPinError').classList.add('hidden');
+        document.getElementById('adminPinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('inputAdminPin').focus(), 80);
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      switchAdminTab(appState.adminTab);
+    }
+
+    function switchAdminTab(tabName) {
+      appState.adminTab = tabName;
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-admin-tab') === tabName;
+        btn.className = `admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+          active ? 'bg-slate-50 text-navy-900 shadow-sm border-t-2 border-auto-600' : 'text-slate-600 hover:text-navy-900 hover:bg-slate-200/70'
+        }`;
+      });
+      if (tabName === 'catalog') renderAdminCatalogTab();
+      else if (tabName === 'settings') renderAdminSettingsTab();
+      else if (tabName === 'history') renderAdminHistoryTab();
+      else if (tabName === 'sync') renderAdminSyncTab();
+    }
+
+    /**
+     * Tab 1 Admin: Kelola Jasa, Oli, Sparepart & Edit Harga Cepat.
+     */
+    function renderAdminCatalogTab() {
+      const box = document.getElementById('adminTabContent');
+      const q = appState.adminSearch.trim().toLowerCase();
+      const filtered = appState.catalog.filter(it => {
+        if (appState.adminCategory !== 'all' && it.kategori !== appState.adminCategory) return false;
+        if (!q) return true;
+        return it.nama.toLowerCase().includes(q) || (it.deskripsi || '').toLowerCase().includes(q);
+      });
+
+      const catOptions = `<option value="all">Semua Kategori (${appState.catalog.length})</option>` +
+        CATEGORIES.map(c => {
+          const n = appState.catalog.filter(it => it.kategori === c.id).length;
+          return `<option value="${c.id}" ${appState.adminCategory === c.id ? 'selected' : ''}>${escapeHtml(c.shortLabel)} (${n})</option>`;
+        }).join('');
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+            <div class="flex flex-col sm:flex-row gap-2 flex-1">
+              <input id="adminSearchInput" type="text" value="${escapeHtml(appState.adminSearch)}" placeholder="Cari item..."
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:border-navy-600" />
+              <select id="adminCatSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:border-navy-600">
+                ${catOptions}
+              </select>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button id="btnAdminAddItem" type="button"
+                class="px-3.5 py-2 rounded-xl bg-auto-600 hover:bg-auto-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                + Tambah Item
+              </button>
+              <button id="btnAdminResetOfficial" type="button"
+                class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                Reset Harga Resmi
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500">
+            Menampilkan <b>${filtered.length}</b> dari <b>${appState.catalog.length}</b> item. Ubah nominal lalu tekan Enter atau klik tombol <b>Simpan</b>. Untuk menyebarkan perubahan ke semua HP GTK, buka tab <b>Sinkron &amp; Sebarkan</b>.
+          </p>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead class="bg-slate-100 text-[11px] uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">Nama Layanan / Part</th>
+                  <th class="py-2.5 px-3 font-bold">Kategori</th>
+                  <th class="py-2.5 px-3 font-bold w-40">Harga (Rp)</th>
+                  <th class="py-2.5 px-3 font-bold text-center w-24">Status</th>
+                  <th class="py-2.5 px-3 font-bold text-right w-36">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${filtered.map(it => {
+                  const cat = getCategoryMeta(it.kategori);
+                  const isActive = it.aktif !== false;
+                  return `
+                    <tr class="${isActive ? 'hover:bg-slate-50' : 'bg-slate-50 opacity-65'}">
+                      <td class="py-2.5 px-3">
+                        <div class="font-bold text-slate-800">${escapeHtml(it.nama)}</div>
+                        <div class="text-[10px] text-slate-500">${escapeHtml(it.satuan || 'Per Buah')}${it.cekMekanik ? ' • <span class="text-amber-700 font-semibold">Cek Mekanik</span>' : ''}</div>
+                      </td>
+                      <td class="py-2.5 px-3 text-slate-600">${escapeHtml(cat.shortLabel)}</td>
+                      <td class="py-2.5 px-3">
+                        <div class="flex items-center gap-1">
+                          <input type="number" min="0" step="50" value="${Number(it.harga) || 0}" data-inline-price="${escapeHtml(it.id)}"
+                            class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:border-navy-600" />
+                          <button type="button" data-save-price="${escapeHtml(it.id)}"
+                            class="px-2 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-[10px] font-bold">Simpan</button>
+                        </div>
+                      </td>
+                      <td class="py-2.5 px-3 text-center">
+                        <button type="button" data-toggle-active="${escapeHtml(it.id)}"
+                          class="px-2 py-1 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                          ${isActive ? 'Aktif' : 'Nonaktif'}
+                        </button>
+                      </td>
+                      <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" data-edit-item="${escapeHtml(it.id)}"
+                          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Edit</button>
+                        <button type="button" data-delete-item="${escapeHtml(it.id)}"
+                          class="px-2.5 py-1 rounded-lg bg-auto-50 hover:bg-auto-100 text-auto-700 text-[11px] font-semibold">Hapus</button>
+                      </td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('adminSearchInput').addEventListener('input', (e) => {
+        appState.adminSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderAdminCatalogTab();
+        const inp = document.getElementById('adminSearchInput');
+        inp.focus();
+        inp.setSelectionRange(pos, pos);
+      });
+
+      document.getElementById('adminCatSelect').addEventListener('change', (e) => {
+        appState.adminCategory = e.target.value;
+        renderAdminCatalogTab();
+      });
+
+      document.getElementById('btnAdminAddItem').addEventListener('click', () => openItemModal(null));
+
+      document.getElementById('btnAdminResetOfficial').addEventListener('click', async () => {
+        const ok = await showConfirm(
+          'Reset ke Harga Resmi?',
+          `Seluruh daftar item akan dikembalikan ke ${OFFICIAL_CATALOG.length} item standar resmi sesuai PRICE GANDINI MOTOR NEW.docx.`,
+          'Ya, Reset Resmi'
+        );
+        if (!ok) return;
+        appState.catalog = deepClone(OFFICIAL_CATALOG);
+        saveCatalog();
+        refreshAllViews();
+        renderAdminCatalogTab();
+        showToast(`Katalog direset ke ${OFFICIAL_CATALOG.length} item standar resmi.`, 'success');
+      });
+
+      const commitPrice = (id) => {
+        const inp = box.querySelector(`[data-inline-price="${id}"]`);
+        const item = appState.catalog.find(it => it.id === id);
+        if (!inp || !item) return;
+        const val = Math.max(0, Math.round(Number(inp.value) || 0));
+        item.harga = val;
+        item.cekMekanik = false;
+        saveCatalog();
+        refreshAllViews();
+        showToast(`Harga "${item.nama}" diubah ke ${formatRupiah(val)}.`, 'success');
+      };
+
+      box.querySelectorAll('[data-save-price]').forEach(btn => {
+        btn.addEventListener('click', () => commitPrice(btn.getAttribute('data-save-price')));
+      });
+
+      box.querySelectorAll('[data-inline-price]').forEach(inp => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitPrice(inp.getAttribute('data-inline-price'));
+          }
+        });
+      });
+
+      box.querySelectorAll('[data-toggle-active]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-active');
+          const item = appState.catalog.find(it => it.id === id);
+          if (!item) return;
+          item.aktif = item.aktif === false;
+          saveCatalog();
+          refreshAllViews();
+          renderAdminCatalogTab();
+        });
+      });
+
+      box.querySelectorAll('[data-edit-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-edit-item');
+          const item = appState.catalog.find(it => it.id === id);
+          if (item) openItemModal(item);
+        });
+      });
+
+      box.querySelectorAll('[data-delete-item]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-delete-item');
+          const item = appState.catalog.find(it => it.id === id);
+          if (!item) return;
+          const ok = await showConfirm('Hapus Item?', `Hapus "${item.nama}" dari katalog?`, 'Ya, Hapus');
+          if (!ok) return;
+          appState.catalog = appState.catalog.filter(it => it.id !== id);
+          delete appState.cart[id];
+          saveCatalog();
+          refreshAllViews();
+          renderAdminCatalogTab();
+          showToast(`Item "${item.nama}" dihapus.`, 'info');
+        });
+      });
+    }
+
+    /**
+     * Buka modal tambah atau edit detail item katalog.
+     */
+    function openItemModal(item = null) {
+      const catSel = document.getElementById('itemFormCategory');
+      catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+
+      document.getElementById('itemModalTitle').textContent = item ? 'Edit Item Katalog' : 'Tambah Jasa / Sparepart Baru';
+      document.getElementById('itemFormId').value = item ? item.id : '';
+      document.getElementById('itemFormName').value = item ? item.nama : '';
+      catSel.value = item ? item.kategori : 'jasa';
+      document.getElementById('itemFormUnit').value = item ? (item.satuan || 'Per Buah') : 'Per Unit';
+      document.getElementById('itemFormPrice').value = item ? (Number(item.harga) || 0) : '';
+      document.getElementById('itemFormCheck').checked = item ? Boolean(item.cekMekanik) : false;
+      document.getElementById('itemFormDesc').value = item ? (item.deskripsi || '') : '';
+      document.getElementById('itemFormActive').checked = item ? item.aktif !== false : true;
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    /**
+     * Simpan perubahan dari modal tambah/edit item.
+     */
+    function handleItemFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('itemFormId').value.trim();
+      const nama = document.getElementById('itemFormName').value.trim();
+      const kategori = document.getElementById('itemFormCategory').value;
+      const satuan = document.getElementById('itemFormUnit').value.trim() || 'Per Buah';
+      const cekMekanik = document.getElementById('itemFormCheck').checked;
+      const harga = Math.max(0, Math.round(Number(document.getElementById('itemFormPrice').value) || 0));
+      const deskripsi = document.getElementById('itemFormDesc').value.trim();
+      const aktif = document.getElementById('itemFormActive').checked;
+
+      if (!nama) {
+        showToast('Nama item wajib diisi.', 'warning');
+        return;
+      }
+
+      if (id) {
+        const idx = appState.catalog.findIndex(it => it.id === id);
+        if (idx >= 0) {
+          appState.catalog[idx] = { id, nama, kategori, satuan, harga, cekMekanik, aktif, deskripsi };
+          showToast(`Item "${nama}" diperbarui.`, 'success');
+        }
+      } else {
+        const newId = `${kategori}-${Date.now().toString(36)}`;
+        appState.catalog.unshift({ id: newId, nama, kategori, satuan, harga, cekMekanik, aktif, deskripsi });
+        showToast(`Item baru "${nama}" ditambahkan.`, 'success');
+      }
+
+      saveCatalog();
+      document.getElementById('itemModal').classList.add('hidden');
+      refreshAllViews();
+      if (appState.adminTab === 'catalog') renderAdminCatalogTab();
+    }
+
+    /**
+     * Tab 2 Admin: Pengaturan Bengkel, WA Admin, Sesi Jam & Ganti PIN.
+     */
+    function renderAdminSettingsTab() {
+      const box = document.getElementById('adminTabContent');
+      const cfg = appState.config;
+      box.innerHTML = `
+        <form id="adminSettingsForm" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4 max-w-2xl">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bengkel</label>
+              <input id="cfgNama" type="text" value="${escapeHtml(cfg.namaBengkel)}" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Sub Nama / Program</label>
+              <input id="cfgSub" type="text" value="${escapeHtml(cfg.subNama)}" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+              <input id="cfgAlamat" type="text" value="${escapeHtml(cfg.alamat)}" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. Telepon Sekolah</label>
+              <input id="cfgTelp" type="text" value="${escapeHtml(cfg.telp)}"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp Admin Tujuan</label>
+              <input id="cfgWa" type="tel" value="${escapeHtml(cfg.waAdmin)}" required placeholder="081234567890"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600" />
+              <p class="text-[10px] text-slate-500 mt-0.5">Otomatis dinormalisasi ke format 62...</p>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Sesi Penyerahan (1 baris = 1 sesi)</label>
+              <textarea id="cfgSesi" rows="4"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600">${escapeHtml((cfg.sesiWaktu || []).join('\n'))}</textarea>
+            </div>
+            <div class="sm:col-span-2 pt-2 border-t border-slate-200">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ubah PIN Admin <span class="text-slate-400 font-normal">(kosongkan jika tidak diubah)</span></label>
+              <input id="cfgPinNew" type="password" inputmode="numeric" placeholder="PIN baru (min. 4 digit)"
+                class="w-full sm:w-64 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-600" />
+            </div>
+          </div>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold transition">
+              Simpan Pengaturan
+            </button>
+            <span class="text-[11px] text-slate-500">Untuk mengatur rekap otomatis Google Sheets, buka tab <b>Sinkron &amp; Sebarkan</b>.</span>
+          </div>
+        </form>
+      `;
+
+      document.getElementById('adminSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const waNorm = normalizeWa(document.getElementById('cfgWa').value);
+        if (waNorm.length < 10) {
+          showToast('Nomor WhatsApp Admin tidak valid.', 'warning');
+          return;
+        }
+        const sesiArr = document.getElementById('cfgSesi').value.split('\n').map(s => s.trim()).filter(Boolean);
+        const newPin = document.getElementById('cfgPinNew').value.trim();
+
+        appState.config.namaBengkel = document.getElementById('cfgNama').value.trim() || appState.config.namaBengkel;
+        appState.config.subNama = document.getElementById('cfgSub').value.trim() || appState.config.subNama;
+        appState.config.alamat = document.getElementById('cfgAlamat').value.trim() || appState.config.alamat;
+        appState.config.telp = document.getElementById('cfgTelp').value.trim();
+        appState.config.waAdmin = waNorm;
+        if (sesiArr.length > 0) appState.config.sesiWaktu = sesiArr;
+        if (newPin) {
+          if (newPin.length < 4) {
+            showToast('PIN Admin minimal 4 karakter.', 'warning');
+            return;
+          }
+          appState.config.adminPin = newPin;
+        }
+
+        saveConfig();
+        renderBranding();
+        showToast('Pengaturan bengkel berhasil disimpan.', 'success');
+        renderAdminSettingsTab();
+      });
+    }
+
+    /**
+     * Ambil daftar riwayat booking yang sudah difilter.
+     */
+    function getFilteredHistory() {
+      const f = appState.historyFilter;
+      const q = (f.search || '').trim().toLowerCase();
+      return appState.history.filter(h => {
+        if (f.status !== 'all' && (h.statusBooking || 'Menunggu') !== f.status) return false;
+        if (f.dateFrom && h.tanggal && h.tanggal < f.dateFrom) return false;
+        if (f.dateTo && h.tanggal && h.tanggal > f.dateTo) return false;
+        if (!q) return true;
+        return (
+          String(h.kode || '').toLowerCase().includes(q) ||
+          String(h.nama || '').toLowerCase().includes(q) ||
+          String(h.nopol || '').toLowerCase().includes(q) ||
+          String(h.merek || '').toLowerCase().includes(q) ||
+          String(h.tipe || '').toLowerCase().includes(q) ||
+          String(h.unit || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    /**
+     * Ekspor riwayat booking (sesuai filter aktif) ke file CSV siap buka di Excel / Google Sheets.
+     */
+    function exportHistoryCsv(delimiter = ';') {
+      const rowsData = getFilteredHistory();
+      if (rowsData.length === 0) {
+        showToast('Tidak ada data booking untuk diunduh sesuai filter saat ini.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Kode Booking', 'Waktu Input', 'Nama GTK', 'Status GTK', 'Unit / Mapel', 'No. WA',
+        'No. Polisi', 'Jenis Kendaraan', 'Merek', 'Tipe / Tahun', 'Odometer (KM)',
+        'Tanggal Servis', 'Sesi', 'Keluhan', 'Rincian Item & Sparepart', 'Request Khusus',
+        'Safety Check', 'Catatan Khusus', 'Subtotal Jasa (Rp)', 'Subtotal Oli (Rp)',
+        'Subtotal Sparepart (Rp)', 'Total Estimasi (Rp)', 'Ada Cek Mekanik', 'Status Pengerjaan'
+      ];
+
+      const lines = [headers.map(h => csvEscapeCell(h, delimiter)).join(delimiter)];
+
+      rowsData.forEach(h => {
+        const scText = Array.isArray(h.safetyChecks) ? h.safetyChecks.join(', ') : (h.safetyChecks || '');
+        const cells = [
+          csvEscapeCell(h.kode || '', delimiter),
+          csvEscapeCell(formatTimestampIndo(h.timestamp), delimiter),
+          csvEscapeCell(h.nama || '', delimiter),
+          csvEscapeCell(h.status || '', delimiter),
+          csvEscapeCell(h.unit || '', delimiter),
+          csvPhoneCell(h.wa || h.waNorm || '', delimiter),
+          csvEscapeCell(h.nopol || '', delimiter),
+          csvEscapeCell(h.jenis || '', delimiter),
+          csvEscapeCell(h.merek || '', delimiter),
+          csvEscapeCell(h.tipe || '', delimiter),
+          csvEscapeCell(h.km || '', delimiter),
+          csvEscapeCell(h.tanggal || '', delimiter),
+          csvEscapeCell(h.sesi || '', delimiter),
+          csvEscapeCell(h.keluhan || '', delimiter),
+          csvEscapeCell(h.itemsSummary || `${h.itemsCount || 0} item`, delimiter),
+          csvEscapeCell(h.customItemsText || '', delimiter),
+          csvEscapeCell(scText, delimiter),
+          csvEscapeCell(h.catatan || '', delimiter),
+          Number(h.subJasa) || 0,
+          Number(h.subOli) || 0,
+          Number(h.subPart) || 0,
+          Number(h.total) || 0,
+          csvEscapeCell(h.hasCek ? 'Ya' : 'Tidak', delimiter),
+          csvEscapeCell(h.statusBooking || 'Menunggu', delimiter)
+        ];
+        lines.push(cells.join(delimiter));
+      });
+
+      const today = new Date();
+      const stamp = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+      const suffix = delimiter === ';' ? 'excel' : 'sheets';
+      const content = '\uFEFF' + lines.join('\r\n');
+      triggerDownload(`rekap-pesanan-gandini-${suffix}-${stamp}.csv`, content, 'text/csv;charset=utf-8;');
+      showToast(`Rekap ${rowsData.length} pesanan berhasil diunduh!`, 'success');
+    }
+
+    /**
+     * Tab 3 Admin: Riwayat Booking Lokal + Filter + Ringkasan + Unduh Rekap Excel/CSV.
+     */
+    function renderAdminHistoryTab() {
+      const box = document.getElementById('adminTabContent');
+      const filtered = getFilteredHistory();
+      const statusList = ['Menunggu', 'Dikonfirmasi', 'Dikerjakan', 'Selesai', 'Batal'];
+      const hasWebhook = Boolean((appState.config.bookingWebhookUrl || '').trim());
+
+      const totalEstimasi = filtered.reduce((acc, h) => acc + (Number(h.total) || 0), 0);
+      const menungguCount = filtered.filter(h => (h.statusBooking || 'Menunggu') === 'Menunggu').length;
+      const selesaiCount = filtered.filter(h => h.statusBooking === 'Selesai').length;
+
+      const infoBanner = hasWebhook
+        ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-[11px] sm:text-xs text-emerald-900">
+             <b>Rekap Otomatis Aktif:</b> Pesanan dari semua HP GTK otomatis dikirim ke Google Sheets Anda. Unduh rekap lengkap seluruh perangkat langsung dari Google Sheets (<i>File → Download → Microsoft Excel .xlsx</i>). Daftar di bawah hanya menampilkan riwayat perangkat ini.
+           </div>`
+        : `<div class="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-[11px] sm:text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+             <span><b>Catatan Penting:</b> Daftar ini hanya menyimpan pesanan yang dikirim dari browser ini saja. Agar pesanan dari <b>semua HP GTK</b> terkumpul otomatis untuk diunduh, hubungkan <b>Rekap Google Sheets</b> di tab <i>Sinkron &amp; Sebarkan</i>.</span>
+             <button id="btnGoToWebhookSetup" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0">Atur Sekarang</button>
+           </div>`;
+
+      const listHtml = filtered.length === 0
+        ? `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+             ${appState.history.length === 0
+               ? 'Belum ada riwayat booking yang tercatat di browser ini.'
+               : 'Tidak ada pesanan yang cocok dengan filter tanggal/status/pencarian.'}
+           </div>`
+        : `<div class="space-y-2.5">
+            ${filtered.map(h => {
+              const origIdx = appState.history.indexOf(h);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-navy-100 text-navy-900 text-[11px] font-bold">${escapeHtml(h.kode)}</span>
+                      <span class="font-bold text-sm text-slate-800">${escapeHtml(h.nama)}</span>
+                      <span class="text-xs text-slate-500">• ${escapeHtml(h.nopol)} (${escapeHtml(h.merek)} ${escapeHtml(h.tipe)})</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500">
+                      ${formatTanggalIndo(h.tanggal)} • ${escapeHtml(h.sesi)} • ${h.itemsCount} item •
+                      <b class="text-navy-900">${formatRupiah(h.total)}${h.hasCek ? ' +' : ''}</b>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <select data-hist-status="${origIdx}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                      ${statusList.map(st => `<option value="${st}" ${(h.statusBooking || 'Menunggu') === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                    <a href="https://wa.me/${escapeHtml(h.waNorm || '')}?text=${encodeURIComponent(`Halo Bpk/Ibu ${h.nama}, konfirmasi booking servis *${h.kode}* (${h.nopol}) di ${appState.config.namaBengkel} berstatus: *${h.statusBooking || 'Menunggu'}*. Estimasi awal: ${formatRupiah(h.total)}.`)}"
+                      target="_blank" rel="noopener noreferrer"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">WA GTK</a>
+                    <button type="button" data-hist-del="${origIdx}" class="w-8 h-8 rounded-lg bg-auto-50 hover:bg-auto-100 text-auto-700 font-bold text-xs">✕</button>
+                  </div>
+                </div>`;
+            }).join('')}
+           </div>`;
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          ${infoBanner}
+
+          <!-- Ringkasan Statistik Sesuai Filter -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Pesanan</div>
+              <div class="text-lg font-extrabold text-navy-900 mt-0.5">${filtered.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Total Estimasi</div>
+              <div class="text-sm sm:text-base font-extrabold text-auto-600 mt-1 truncate">${formatRupiah(totalEstimasi)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Menunggu</div>
+              <div class="text-lg font-extrabold text-amber-600 mt-0.5">${menungguCount}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Selesai</div>
+              <div class="text-lg font-extrabold text-emerald-600 mt-0.5">${selesaiCount}</div>
+            </div>
+          </div>
+
+          <!-- Filter & Tombol Unduh Rekap -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <input id="histSearchInput" type="text" value="${escapeHtml(appState.historyFilter.search)}"
+                placeholder="Cari nama, nopol, kode..."
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-navy-600" />
+              <select id="histStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-navy-600">
+                <option value="all" ${appState.historyFilter.status === 'all' ? 'selected' : ''}>Semua Status</option>
+                ${statusList.map(st => `<option value="${st}" ${appState.historyFilter.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <input id="histDateFrom" type="date" value="${escapeHtml(appState.historyFilter.dateFrom)}" title="Dari tanggal servis"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-navy-600" />
+              <input id="histDateTo" type="date" value="${escapeHtml(appState.historyFilter.dateTo)}" title="Sampai tanggal servis"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-navy-600" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <div class="flex flex-wrap gap-2">
+                <button id="btnHistExportExcel" type="button"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                  Unduh Excel (.csv)
+                </button>
+                <button id="btnHistExportCsv" type="button"
+                  class="px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-semibold transition">
+                  Unduh CSV (Sheets)
+                </button>
+                <button id="btnHistResetFilter" type="button"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                  Reset Filter
+                </button>
+              </div>
+              <button id="btnClearAllHistory" type="button" class="text-xs font-semibold text-auto-600 hover:underline">
+                Hapus Semua Riwayat
+              </button>
+            </div>
+          </div>
+
+          ${listHtml}
+        </div>
+      `;
+
+      const goBtn = document.getElementById('btnGoToWebhookSetup');
+      if (goBtn) {
+        goBtn.addEventListener('click', () => switchAdminTab('sync'));
+      }
+
+      document.getElementById('histSearchInput').addEventListener('input', (e) => {
+        appState.historyFilter.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderAdminHistoryTab();
+        const inp = document.getElementById('histSearchInput');
+        inp.focus();
+        inp.setSelectionRange(pos, pos);
+      });
+
+      document.getElementById('histStatusFilter').addEventListener('change', (e) => {
+        appState.historyFilter.status = e.target.value;
+        renderAdminHistoryTab();
+      });
+
+      document.getElementById('histDateFrom').addEventListener('change', (e) => {
+        appState.historyFilter.dateFrom = e.target.value;
+        renderAdminHistoryTab();
+      });
+
+      document.getElementById('histDateTo').addEventListener('change', (e) => {
+        appState.historyFilter.dateTo = e.target.value;
+        renderAdminHistoryTab();
+      });
+
+      document.getElementById('btnHistResetFilter').addEventListener('click', () => {
+        appState.historyFilter = { search: '', status: 'all', dateFrom: '', dateTo: '' };
+        renderAdminHistoryTab();
+      });
+
+      document.getElementById('btnHistExportExcel').addEventListener('click', () => exportHistoryCsv(';'));
+      document.getElementById('btnHistExportCsv').addEventListener('click', () => exportHistoryCsv(','));
+
+      document.getElementById('btnClearAllHistory').addEventListener('click', async () => {
+        if (appState.history.length === 0) return;
+        const ok = await showConfirm('Hapus Semua Riwayat?', 'Semua catatan riwayat booking lokal di browser ini akan dihapus permanen.', 'Ya, Hapus');
+        if (!ok) return;
+        appState.history = [];
+        saveHistory();
+        renderAdminHistoryTab();
+        showToast('Riwayat booking lokal telah dihapus.', 'info');
+      });
+
+      box.querySelectorAll('[data-hist-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const i = parseInt(sel.getAttribute('data-hist-status'), 10);
+          if (appState.history[i]) {
+            appState.history[i].statusBooking = sel.value;
+            saveHistory();
+            renderAdminHistoryTab();
+            showToast('Status booking diperbarui.', 'success');
+          }
+        });
+      });
+
+      box.querySelectorAll('[data-hist-del]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const i = parseInt(btn.getAttribute('data-hist-del'), 10);
+          if (!appState.history[i]) return;
+          const ok = await showConfirm('Hapus Pesanan?', `Hapus catatan booking ${appState.history[i].kode} dari perangkat ini?`, 'Ya, Hapus');
+          if (!ok) return;
+          appState.history.splice(i, 1);
+          saveHistory();
+          renderAdminHistoryTab();
+        });
+      });
+    }
+
+    /**
+     * Tab 4 Admin: Sinkronisasi Harga, Rekap Otomatis Google Sheets & Publikasi ke Semua HP GTK.
+     */
+    function renderAdminSyncTab() {
+      const box = document.getElementById('adminTabContent');
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Opsi 1: Unduh File HTML Baked -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-900 text-[10px] font-bold uppercase">Rekomendasi 1 • Paling Praktis</div>
+            <h4 class="text-sm font-bold text-navy-900">Unduh File <code>index.html</code> Terbaru</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Semua perubahan harga, item baru, link Sheets, dan pengaturan bengkel langsung ditanam permanen ke file <b>index.html</b> baru. Unggah ulang file ini ke hosting (GitHub Pages / Netlify) agar langsung aktif di semua HP GTK.
+            </p>
+            <button id="btnDownloadBaked" type="button"
+              class="w-full px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-bold shadow-sm transition">
+              Unduh index.html Terbaru
+            </button>
+          </div>
+
+          <!-- Opsi 2: Google Sheets Live CSV -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Rekomendasi 2 • Update Harga Live</div>
+            <h4 class="text-sm font-bold text-navy-900">Google Sheets Live (CSV Harga Publik)</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Tempel link CSV hasil <i>File → Bagikan → Publikasikan ke web → CSV</i>. Setelah terpasang &amp; di-upload sekali, cukup ubah harga di Google Sheets tanpa unggah ulang HTML.
+            </p>
+            <input id="inputSheetUrl" type="url" value="${escapeHtml(appState.config.sheetCsvUrl || '')}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-navy-600" />
+            <div class="flex gap-2">
+              <button id="btnSaveSyncSheet" type="button"
+                class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Simpan &amp; Sinkron
+              </button>
+              <button id="btnDownloadCsvTpl" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Template CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Opsi 3: Rekap Pesanan Otomatis ke Google Sheets (Webhook Apps Script) -->
+          <div class="bg-white rounded-2xl border border-sky-200 p-5 space-y-3 md:col-span-2">
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">Rekomendasi 3 • Rekap Semua HP GTK</div>
+            <h4 class="text-sm font-bold text-navy-900">Rekap Pesanan Otomatis ke Google Sheets (Apps Script Webhook)</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Tempel <b>URL Web App Google Apps Script</b> (berakhiran <code>/exec</code>) dari panduan rekap pesanan. Setiap kali GTK klik kirim dari HP masing-masing, data otomatis masuk menjadi baris baru di Google Sheets pribadi Anda dan siap diunduh menjadi <b>Excel (.xlsx) / PDF / CSV</b> kapan saja. <i>Setelah disimpan, jangan lupa klik <b>Unduh index.html Terbaru</b> lalu unggah ulang ke GitHub sekali saja.</i>
+            </p>
+            <input id="inputBookingWebhookUrl" type="url" value="${escapeHtml(appState.config.bookingWebhookUrl || '')}"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-navy-600" />
+            <div class="flex flex-wrap gap-2">
+              <button id="btnSaveWebhook" type="button"
+                class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
+                Simpan Link Rekap
+              </button>
+              <button id="btnTestWebhook" type="button"
+                class="px-4 py-2 rounded-xl bg-white border border-sky-300 hover:bg-sky-50 text-sky-800 text-xs font-semibold transition">
+                Kirim Data Tes
+              </button>
+            </div>
+          </div>
+
+          <!-- Opsi 4: Backup & Restore JSON -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 md:col-span-2">
+            <h4 class="text-sm font-bold text-navy-900">Backup &amp; Restore Data (JSON)</h4>
+            <p class="text-xs text-slate-600">Simpan cadangan katalog &amp; pengaturan bengkel ke file JSON atau pulihkan kembali kapan saja.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnExportJson" type="button"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                Ekspor Backup JSON
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer transition">
+                Impor Backup JSON
+                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnDownloadBaked').addEventListener('click', downloadBakedHtml);
+
+      document.getElementById('btnSaveSyncSheet').addEventListener('click', async () => {
+        appState.config.sheetCsvUrl = document.getElementById('inputSheetUrl').value.trim();
+        saveConfig();
+        if (!appState.config.sheetCsvUrl) {
+          showToast('URL Google Sheets harga dikosongkan. Kembali ke data lokal.', 'info');
+          syncFromGoogleSheets(true);
+          return;
+        }
+        await syncFromGoogleSheets(false);
+      });
+
+      document.getElementById('btnSaveWebhook').addEventListener('click', () => {
+        const val = document.getElementById('inputBookingWebhookUrl').value.trim();
+        if (val && !val.startsWith('https://')) {
+          showToast('URL Webhook harus diawali dengan https://', 'warning');
+          return;
+        }
+        appState.config.bookingWebhookUrl = val;
+        saveConfig();
+        showToast(val ? 'Link Rekap Google Sheets disimpan! Jangan lupa unduh & upload ulang index.html.' : 'Link Rekap Google Sheets dinonaktifkan.', 'success');
+      });
+
+      document.getElementById('btnTestWebhook').addEventListener('click', async () => {
+        const val = document.getElementById('inputBookingWebhookUrl').value.trim();
+        if (!val || !val.startsWith('https://')) {
+          showToast('Isi dulu URL Web App Apps Script (https://.../exec) sebelum tes.', 'warning');
+          return;
+        }
+        appState.config.bookingWebhookUrl = val;
+        saveConfig();
+        const today = new Date();
+        const tgl = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const ok = await sendBookingToSheet({
+          kode: 'TES-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+          timestamp: today.toISOString(),
+          nama: 'DATA TES KONEKSI ADMIN',
+          status: 'Guru',
+          unit: 'TSM',
+          wa: appState.config.waAdmin,
+          waNorm: normalizeWa(appState.config.waAdmin),
+          nopol: 'AE 0000 TES',
+          jenis: 'Matic (AT)',
+          merek: 'Honda',
+          tipe: 'Tes Sistem',
+          km: '0',
+          tanggal: tgl,
+          sesi: (appState.config.sesiWaktu && appState.config.sesiWaktu[0]) || 'Sesi 1',
+          keluhan: 'Uji coba koneksi webhook dari Panel Admin',
+          itemsSummary: 'Servis Ringan Matic (1 Per Unit) [Rp 40.000]',
+          customItemsText: '',
+          safetyChecksText: 'Oli Mesin & Transmisi',
+          catatan: 'Aman dihapus setelah tes berhasil.',
+          subJasa: 40000,
+          subOli: 0,
+          subPart: 0,
+          total: 40000,
+          hasCek: false,
+          itemsCount: 1,
+          statusBooking: 'Menunggu'
+        }, false);
+        showToast(ok ? 'Data tes dikirim! Silakan cek baris baru di Google Sheets Anda.' : 'Gagal mengirim data tes. Cek koneksi & URL webhook.', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('btnDownloadCsvTpl').addEventListener('click', () => {
+        const esc = (v) => `"${String(v == null ? '' : v).replace(/\n/g, '\\n').replace(/"/g, '""')}"`;
+        const rows = ['id,nama,kategori,satuan,harga,cekMekanik,aktif,deskripsi'];
+        appState.catalog.forEach(it => {
+          rows.push([
+            esc(it.id), esc(it.nama), esc(it.kategori), esc(it.satuan || 'Per Buah'),
+            it.harga, it.cekMekanik ? 'true' : 'false', it.aktif === false ? 'false' : 'true', esc(it.deskripsi || '')
+          ].join(','));
+        });
+        triggerDownload('katalog-gandini-motor.csv', rows.join('\n'), 'text/csv;charset=utf-8;');
+        showToast('Template CSV diunduh.', 'success');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const payload = JSON.stringify({ config: appState.config, catalog: appState.catalog }, null, 2);
+        triggerDownload('backup-gandini-motor.json', payload, 'application/json;charset=utf-8;');
+        showToast('Backup JSON diunduh.', 'success');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed.config && typeof parsed.config === 'object') {
+              appState.config = Object.assign(deepClone(SEED_DATA.config), parsed.config);
+              saveConfig();
+            }
+            if (Array.isArray(parsed.catalog) && parsed.catalog.length > 0) {
+              appState.catalog = parsed.catalog;
+              saveCatalog();
+            }
+            refreshAllViews();
+            if (appState.adminTab === 'sync') renderAdminSyncTab();
+            showToast('Backup JSON berhasil dipulihkan!', 'success');
+          } catch (err) {
+            showToast('File JSON tidak valid: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    /**
+     * Hasilkan salinan file index.html lengkap dengan config & katalog terbaru tertanam.
+     */
+    function downloadBakedHtml() {
+      const iStart = PRISTINE_HTML.indexOf(SEED_START_MARKER);
+      const iEnd = PRISTINE_HTML.indexOf(SEED_END_MARKER);
+      if (iStart === -1 || iEnd === -1 || iEnd <= iStart) {
+        showToast('Penanda data tertanam tidak ditemukan. Gunakan Ekspor JSON sebagai alternatif.', 'error');
+        return;
+      }
+      const safeJson = JSON.stringify({ config: appState.config, catalog: appState.catalog })
+        .replace(/<\//g, '<\\/')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+      const baked = PRISTINE_HTML.slice(0, iStart + SEED_START_MARKER.length) + safeJson + PRISTINE_HTML.slice(iEnd);
+      triggerDownload('index.html', baked, 'text/html;charset=utf-8;');
+      showToast('File index.html terbaru berhasil diunduh!', 'success');
+    }
+
+    /* ================================================================
+       INISIALISASI EVENT & STARTUP
+       ================================================================ */
+
+    function bindStaticEvents() {
+      // Pencarian katalog
+      const searchInput = document.getElementById('inputSearch');
+      const clearBtn = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', () => {
+        appState.searchQuery = searchInput.value;
+        clearBtn.classList.toggle('hidden', !searchInput.value);
+        renderCatalog();
+      });
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        appState.searchQuery = '';
+        clearBtn.classList.add('hidden');
+        renderCatalog();
+      });
+
+      // Buka / tutup semua accordion
+      document.getElementById('btnExpandAll').addEventListener('click', () => {
+        CATEGORIES.forEach(c => appState.openAccordions.add(c.id));
+        renderCatalog();
+      });
+      document.getElementById('btnCollapseAll').addEventListener('click', () => {
+        appState.openAccordions.clear();
+        renderCatalog();
+      });
+
+      // Request khusus di luar daftar
+      document.getElementById('btnAddCustom').addEventListener('click', () => {
+        const namaInp = document.getElementById('inputCustomName');
+        const qtyInp = document.getElementById('inputCustomQty');
+        const nama = namaInp.value.trim();
+        const qty = Math.max(1, parseInt(qtyInp.value, 10) || 1);
+        if (!nama) {
+          showToast('Tulis nama jasa atau sparepart khusus terlebih dahulu.', 'warning');
+          namaInp.focus();
+          return;
+        }
+        appState.customItems.push({ id: `cus-${Date.now()}`, nama, qty });
+        namaInp.value = '';
+        qtyInp.value = '1';
+        renderCustomItems();
+        updateSummary();
+        showToast(`Request khusus "${nama}" ditambahkan.`, 'success');
+      });
+
+      // Drawer mobile
+      document.getElementById('btnOpenMobileDrawer').addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseMobileDrawer').addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.add('hidden');
+      });
+      document.getElementById('mobileDrawerBackdrop').addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.add('hidden');
+      });
+
+      // Salin pesan WA
+      document.getElementById('btnCopyWaText').addEventListener('click', () => {
+        const txt = document.getElementById('waPreviewText').textContent;
+        const ok = copyTextToClipboard(txt);
+        showToast(ok ? 'Pesan berhasil disalin ke clipboard!' : 'Gagal menyalin otomatis, silakan salin manual.', ok ? 'success' : 'warning');
+      });
+
+      // Akses Admin
+      document.getElementById('btnOpenAdmin').addEventListener('click', openAdminEntry);
+      document.getElementById('btnFooterAdmin').addEventListener('click', openAdminEntry);
+      document.getElementById('btnRefreshSheet').addEventListener('click', () => {
+        if (appState.config.sheetCsvUrl) syncFromGoogleSheets(false);
+        else { refreshAllViews(); showToast('Daftar harga lokal dimuat ulang.', 'info'); }
+      });
+
+      // Login PIN Admin
+      document.getElementById('adminPinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('inputAdminPin').value.trim();
+        const actual = String(appState.config.adminPin || '123456');
+        if (entered === actual) {
+          appState.adminUnlocked = true;
+          document.getElementById('adminPinModal').classList.add('hidden');
+          openAdminModal();
+        } else {
+          document.getElementById('adminPinError').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnAdminLogout').addEventListener('click', () => {
+        appState.adminUnlocked = false;
+        document.getElementById('adminModal').classList.add('hidden');
+        showToast('Panel Admin dikunci.', 'info');
+      });
+
+      // Navigasi tab admin
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab')));
+      });
+
+      // Submit form modal tambah/edit item
+      document.getElementById('itemForm').addEventListener('submit', handleItemFormSubmit);
+
+      // Penutup modal generik via data-close-modal
+      document.querySelectorAll('[data-close-modal]').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetId = el.getAttribute('data-close-modal');
+          const m = document.getElementById(targetId);
+          if (m) m.classList.add('hidden');
+        });
+      });
+
+      // Tutup modal dengan tombol Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        ['itemModal', 'confirmModal', 'waModal', 'adminPinModal', 'adminModal', 'mobileDrawer'].forEach(id => {
+          const m = document.getElementById(id);
+          if (m && !m.classList.contains('hidden') && id !== 'confirmModal') {
+            m.classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    function initApp() {
+      loadPersistedData();
+
+      // Default tanggal servis = hari ini
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('inputTanggal').value = `${yyyy}-${mm}-${dd}`;
+
+      renderSafetyChecks();
+      bindStaticEvents();
+      refreshAllViews();
+
+      // Sinkronisasi live opsional jika admin sudah mengisi URL CSV Google Sheets
+      if (appState.config.sheetCsvUrl) {
+        syncFromGoogleSheets(true);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
